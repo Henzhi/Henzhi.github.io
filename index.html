@@ -124,6 +124,33 @@
   .skill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
   .skill.hot { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
 
+  /* ===== 简历区块（教育/实习/项目） ===== */
+  .exp-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .exp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .exp-head h3 { font-size: 15.5px; font-weight: 700; }
+  .exp-head h3 a { color: var(--text); }
+  .exp-head h3 a:hover { color: var(--accent); text-decoration: none; }
+  .exp-head h3 .badge {
+    font-size: 11px; font-weight: 600; vertical-align: 2px; margin-left: 6px;
+    background: var(--accent-soft); color: var(--accent); padding: 1px 9px; border-radius: 10px;
+  }
+  .exp-sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+  .exp-date { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+  .exp-desc { font-size: 13.5px; margin-top: 10px; line-height: 1.7; }
+  .exp-points { margin: 10px 0 0 18px; }
+  .exp-points li { font-size: 13px; color: var(--text-2); margin-bottom: 6px; line-height: 1.65; }
+  .exp-points li b { color: var(--text); font-weight: 600; }
+  .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 8px; }
+  .skill-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .skill-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--accent); }
+  .skill-card p { font-size: 12.5px; color: var(--text-2); line-height: 1.7; }
+
   /* ===== Toolbar ===== */
   .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
   .search {
@@ -207,10 +234,10 @@
 <header class="hero">
   <div class="wrap">
     <div class="avatar-ring"><img class="avatar" id="avatar" alt="avatar" src="https://github.com/Henzhi.png"></div>
-    <h1 id="name">Henzhi</h1>
-    <p class="tagline" id="tagline">AI 应用 · 效率工具 · 全栈开发</p>
-    <!-- TODO: 把下面的个人简介改成你自己的介绍 -->
-    <p class="bio" id="bio">喜欢把零散想法变成能用的工具。这里收录了我的公开项目与一些实践作品，欢迎交流。</p>
+    <h1 id="name">马虎虎</h1>
+    <p class="tagline">AI 应用开发 · 全栈</p>
+    <!-- 在线简历简介；如不需要暴露姓名，把 h1 内容改回 Henzhi 即可 -->
+    <p class="bio" id="bio">AI 应用开发方向，擅长智能体（Agent）编排与 RAG 全链路优化，乐于把想法做成能用的工具。北京化工大学计算机科学与技术本科在读。</p>
     <div class="hero-links">
       <a href="https://github.com/Henzhi" target="_blank" rel="noopener">
         <svg height="15" width="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -224,9 +251,97 @@
 
 <section class="about">
   <div class="wrap">
-    <div class="sec-head"><h2>关于我</h2></div>
-    <!-- TODO: 修改下面这段自我介绍 -->
-    <p class="lead">从想法到落地，我热衷于把 AI 能力与日常效率结合起来，做一些小而好用的工具。技术栈覆盖前端、后端与移动端，也会为不同场景快速构建原型。</p>
+    <div class="sec-head"><h2>教育背景</h2></div>
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <h3>北京化工大学 <span class="badge">211</span></h3>
+          <p class="exp-sub">计算机科学与技术 · 本科</p>
+        </div>
+        <span class="exp-date">2023.09 - 2027.06</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div class="sec-head"><h2>实习经历</h2></div>
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <h3>北京博华信智科技股份有限公司</h3>
+          <p class="exp-sub">智能体全栈开发实习生</p>
+        </div>
+        <span class="exp-date">2026.04 - 2026.06</span>
+      </div>
+      <p class="exp-desc">基于 Odoo 18 开发工业设备运维管理模块，集成 Dify AI 平台，实现"AI 对话引导收集故障信息 → 自动生成工单 → 智能分配责任部门 → 自动生成解决方案"的全流程数字化管理。</p>
+      <ul class="exp-points">
+        <li><b>AI 智能引导：</b>接入 Dify Chatflow 流式对话，AI 逐步引导用户补充设备故障信息（软件版本、数采器类型、时间频次等），信息收集完毕自动识别意图并提交工单。</li>
+        <li><b>SSE 实时流式传输：</b>基于浏览器原生 EventSource + Python 生成器实现逐字渲染的流式回复，设计"请求上下文预加载 + 独立数据库连接后处理"两阶段架构，解决流式响应期间 Odoo 请求上下文失效的技术难点。</li>
+        <li><b>智能部门分配：</b>实现五维度评分算法（名称 30% + 语义 25% + 领域 20% + 能力 15% + 历史 10%），自动推荐责任部门并记录分配依据。</li>
+        <li><b>多模态附件支持：</b>支持图片上传至 Dify 进行视觉分析，含图片签名验证防伪造，与 Odoo 工单附件关联。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div class="sec-head"><h2>项目经历</h2></div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <h3><a href="https://github.com/Henzhi/Law-RAG-Agent" target="_blank" rel="noopener">法律 RAG 智能问答系统 ↗</a></h3>
+          <p class="exp-sub">FastAPI · pgvector (HNSW) · bge-m3 · bge-reranker · BM25 · LangGraph · Qwen2.5 · Docker · Vue3</p>
+        </div>
+        <span class="exp-date">2026.07 - 2026.08</span>
+      </div>
+      <p class="exp-desc">基于本地 LLM (Ollama + Qwen2.5) 的法律法规 RAG 问答系统，覆盖 931 篇法规、5.1 万条法律条文，pgvector (HNSW) 向量库全流程本地部署，支持增量爬取、流式问答与条文级引用溯源。</p>
+      <ul class="exp-points">
+        <li><b>检索质量优化闭环：</b>定位 FAISS 迁移 pgvector 后 Hit@1 下降 18pp (52%→34%) 的两大根因（条文 chunk 缺失法名、相邻扩展索引失效），设计条款号精确路由 + 条件 BM25 混合检索（加权 RRF），法条级 Hit@1 62.8%→68.1%，Hit@5 75.8%→86.1%（+10.3pp）。</li>
+        <li><b>多级检索链路：</b>向量粗排 → Cross-Encoder 精排 → 相邻条文扩展 (window=±1) → 条件激活 BM25 融合，经 6 组消融实验完成权重寻优，通用语义查询零干扰。</li>
+        <li><b>Agent 工作流与评测体系：</b>LangGraph 编排意图识别→查询改写→检索→生成→答案校验→失败重试的确定性流程；自建双评测集（100 条语义 + 339 条法条级），回答综合评分 0.890，真实幻觉率 0%。</li>
+      </ul>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <h3><a href="https://github.com/Henzhi/RelicAdmin" target="_blank" rel="noopener">RelicAdmin 文物管理系统后台 ↗</a></h3>
+          <p class="exp-sub">Spring Boot · MyBatis · MySQL · Redis · JWT · WebSocket · ShedLock · Vue</p>
+        </div>
+        <span class="exp-date">2026.03 - 2026.07</span>
+      </div>
+      <p class="exp-desc">博物馆多端全栈后台管理系统（管理端 / 博物馆端 / 知识问答端 / 用户端），覆盖文物管理、内容审核风控、用户行为监控、知识问答对接、数据备份恢复等模块。</p>
+      <ul class="exp-points">
+        <li><b>性能优化攻坚：</b>自写 HttpClient 压测脚本 (20 并发 × 30s) 定位核心接口 P99 达 3.5s 的根因（6 次 SQL 串行 + 跨公网 RTT + 全表扫描），通过新增 5 个索引、查询合并、日期范围改写，QPS 提升 2.45 倍，P99 降至 1.4s（降幅 60%）。</li>
+        <li><b>缓存与架构设计：</b>Redis 热点数据缓存策略降低核心接口数据库压力；JWT + 拦截器构建四端独立鉴权体系，结合 RBAC 实现端间隔离与细粒度权限控制。</li>
+        <li><b>分布式定时任务：</b>SpringTask + ShedLock 实现 4 个定时任务（行为同步 / 审核同步 / 备份调度 / 告警检测），分布式锁防止多实例重复执行。</li>
+        <li><b>实时通信模块：</b>基于 WebSocket 开发实时通知推送，握手环节增加 JWT 校验防止未授权连接。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div class="sec-head"><h2>专业技能</h2></div>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <h3>AI 应用开发</h3>
+        <p>精通 LangChain、LangGraph 智能体（Agent）编排，熟练设计 ReAct / Plan-and-Execute 多智能体协作流程；掌握 RAG 全链路优化（分块 / Embedding / 重排序 / 查询改写）；了解 MCP 协议及工具标准化接入；擅长 Evals-Driven 评估驱动开发，自建测试集与自动化回归体系。</p>
+      </div>
+      <div class="skill-card">
+        <h3>后端与数据工程</h3>
+        <p>熟练使用 FastAPI、Spring Boot 构建高并发服务；熟悉 MySQL InnoDB 事务隔离与索引优化、MVCC 机制；熟悉 Redis 缓存应用，了解 Kafka 异步消息处理。</p>
+      </div>
+      <div class="skill-card">
+        <h3>开发工具与部署</h3>
+        <p>熟练使用 Claude Code、Codex 等 AI 辅助编程；熟悉 Docker、Linux、Git；注重 RESTful API 设计与代码可维护性。</p>
+      </div>
+    </div>
     <div class="skills" id="skills"></div>
   </div>
 </section>
@@ -481,15 +596,13 @@ function summarize(md) {
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// 头像 & 简介（缓存 1 天；API 不可用时回退到 GitHub 头像静态地址）
+// 头像（缓存 1 天；API 不可用时回退到 GitHub 头像静态地址）
 (function loadUser() {
   const avatarEl = document.getElementById('avatar');
-  const bioEl = document.getElementById('bio');
   const fallbackAvatar = GITHUB_URL + '.png';
   const cached = cacheGet(CACHE.user);
   if (cached && cached.avatar_url) {
     avatarEl.src = cached.avatar_url;
-    if (cached.bio) bioEl.textContent = cached.bio;
     return;
   }
   fetch(`https://api.github.com/users/${USERNAME}`)
@@ -500,8 +613,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     .then(u => {
       if (u.avatar_url) {
         avatarEl.src = u.avatar_url;
-        cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio || null });
-        if (u.bio) bioEl.textContent = u.bio;
+        cacheSet(CACHE.user, { avatar_url: u.avatar_url });
       } else {
         avatarEl.src = fallbackAvatar;
       }
