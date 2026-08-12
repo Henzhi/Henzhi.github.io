@@ -503,13 +503,13 @@ function buildChips(repos) {
   });
 }
 
-function buildSkills(repos) {
-  const langs = [...new Set(repos.map(r => r.language).filter(Boolean))];
-  // 领域标签（静态）+ 语言标签（动态）
-  const domains = ['AI 应用', '效率工具', '全栈开发', '原型设计'];
+function buildSkills() {
+  // 领域 + 真实掌握的技术栈（静态定义，不随仓库语言变化）
+  const domains = ['AI 应用', '全栈开发', '效率工具', '智能体开发'];
+  const stacks = ['Python', 'Java', 'FastAPI', 'Spring Boot', 'Vue', 'MySQL', 'Redis', 'Docker', 'Git', 'LangChain', 'LangGraph', 'Ollama'];
   const el = document.getElementById('skills');
-  el.innerHTML = domains.map((d, i) => `<span class="skill hot">${d}</span>`).join('')
-    + langs.map(l => `<span class="skill">${l}</span>`).join('');
+  el.innerHTML = domains.map(d => `<span class="skill hot">${d}</span>`).join('')
+    + stacks.map(l => `<span class="skill">${l}</span>`).join('');
 }
 
 /* ===== 渲染卡片 ===== */
