@@ -186,6 +186,12 @@
 
   .status-msg { text-align: center; padding: 56px 24px; color: var(--text-2); display: none; }
   .error-box { text-align: center; padding: 24px; margin: 24px auto; max-width: 640px; background: #ffebe9; border: 1px solid #ff818266; border-radius: var(--radius); color: #cf222e; font-size: 14px; }
+  .notice {
+    text-align: center; padding: 9px 16px; margin: 0 auto 18px; max-width: 680px;
+    background: #fff8c5; border: 1px solid #d4a72c66; border-radius: 10px;
+    color: #9a6700; font-size: 12.5px;
+  }
+  [data-theme="dark"] .notice { background: #2d2413; border-color: #d4a72c55; color: #d4a72c; }
 
   /* ===== Footer ===== */
   footer {
@@ -250,6 +256,7 @@
       <input class="search" id="search" type="text" placeholder="搜索项目名称 / 描述 / 标签...">
       <div class="chips" id="chips"></div>
     </div>
+    <div class="notice" id="notice" style="display:none"></div>
     <div class="grid" id="grid"></div>
     <div class="status-msg" id="loading">正在从 GitHub 拉取项目…</div>
     <div class="status-msg" id="empty" style="display:none">没有匹配的项目。</div>
@@ -283,6 +290,38 @@ const lstyle = l => LANG_STYLE[l] || FALLBACK;
 
 const state = { repos: [], lang: '全部', readme: {} };
 
+/* ===== 内置兜底数据（API 不可用时的保底展示） =====
+   说明：这是最近一次同步的项目快照，API 恢复后会自动用实时数据覆盖。
+   无官方描述的仓库，此处描述按名称推断，可在对应 GitHub 仓库补充 README 后自动更新。 */
+const FALLBACK_REPOS = [
+  { name: 'select-ask-ai', description: '划词问AI —— 选中文字一键询问 DeepSeek（浏览器油猴脚本 + 桌面端工具）', language: 'Python', stargazers_count: 1, forks_count: 0, pushed_at: '2026-08-07T09:13:24Z', html_url: 'https://github.com/Henzhi/select-ask-ai', topics: [] },
+  { name: 'Law-RAG-Agent', description: '基于 RAG 的法律问答智能体', language: 'Python', stargazers_count: 0, forks_count: 0, pushed_at: '2026-08-07T03:55:18Z', html_url: 'https://github.com/Henzhi/Law-RAG-Agent', topics: [] },
+  { name: 'LexAgent', description: '法律智能体，面向法律场景的对话助手。', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-06T11:59:42Z', html_url: 'https://github.com/Henzhi/LexAgent', topics: [] },
+  { name: 'AdminPanel', description: '北京化工大学实验课程项目 —— 简易版后台管理子系统开发', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T02:50:24Z', html_url: 'https://github.com/Henzhi/AdminPanel', topics: [] },
+  { name: 'StarTrace', description: '星迹追踪工具', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T11:34:24Z', html_url: 'https://github.com/Henzhi/StarTrace', topics: [] },
+  { name: 'RelicAdmin', description: '后台管理系统', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-23T02:23:40Z', html_url: 'https://github.com/Henzhi/RelicAdmin', topics: [] },
+  { name: 'voice-draw', description: '语音驱动绘画的小工具', language: 'TypeScript', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-14T14:29:24Z', html_url: 'https://github.com/Henzhi/voice-draw', topics: [] },
+  { name: 'IdeaForge', description: 'Turn your scattered thoughts into a story.', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-02T13:00:05Z', html_url: 'https://github.com/Henzhi/IdeaForge', topics: [] }
+];
+
+/* ===== localStorage 缓存工具 =====
+   repos 缓存 10 分钟（减少匿名 API 消耗，避免触发 60 次/小时限制）
+   readme 摘要永久缓存；user 信息缓存 1 天 */
+const CACHE = { repos: 'wb_repos', readme: 'wb_readme', user: 'wb_user' };
+const TTL = { repos: 10 * 60 * 1000, user: 24 * 60 * 60 * 1000 };
+function cacheGet(key) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function cacheSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+function showNotice(msg) {
+  const el = document.getElementById('notice');
+  if (!el) return;
+  if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
 /* ===== 主题切换 ===== */
 const themeBtn = document.getElementById('theme-btn');
 const saved = localStorage.getItem('theme');
@@ -300,32 +339,49 @@ themeBtn.onclick = () => {
   applyBtn();
 };
 
-/* ===== 加载仓库 ===== */
+/* ===== 加载仓库（缓存优先，减少 API 消耗） ===== */
+function applyRepos(repos) {
+  state.repos = repos;
+  document.getElementById('stat-repos').textContent = repos.length;
+  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
+  document.getElementById('stat-forks').textContent = repos.reduce((s, r) => s + r.forks_count, 0);
+  buildChips(repos);
+  render();
+  buildSkills(repos);
+  loadReadmes(repos);
+}
+
 async function load() {
-  const loading = document.getElementById('loading');
   const error = document.getElementById('error');
+
+  // 1. 新鲜缓存直接展示，不再请求网络
+  const cached = cacheGet(CACHE.repos);
+  if (cached && Date.now() - cached.t < TTL.repos) {
+    showNotice('');
+    applyRepos(cached.data);
+    return;
+  }
+
+  // 2. 无缓存/过期：先用兜底数据顶着，同时请求网络更新
+  const stale = cached ? cached.data : FALLBACK_REPOS;
+  applyRepos(stale);
+  showNotice(cached ? '正在刷新数据…' : '正在从 GitHub 拉取项目…');
+
   try {
-    loading.style.display = 'block';
     const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=100`);
-    if (!res.ok) throw new Error('GitHub API ' + res.status);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     let repos = await res.json();
     repos = repos
       .filter(r => !r.fork)
       .filter(r => r.name.toLowerCase() !== `${USERNAME.toLowerCase()}.github.io`);
-    state.repos = repos;
-
-    document.getElementById('stat-repos').textContent = repos.length;
-    document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
-    document.getElementById('stat-forks').textContent = repos.reduce((s, r) => s + r.forks_count, 0);
-
-    buildChips(repos);
-    render();
-    buildSkills(repos);
-    loadReadmes(repos);   // 异步补充 README 摘要，不阻塞首屏
+    cacheSet(CACHE.repos, { t: Date.now(), data: repos });
+    showNotice('');
+    applyRepos(repos);
   } catch (e) {
-    loading.style.display = 'none';
-    error.style.display = 'block';
-    error.innerHTML = `项目拉取失败（${e.message}）。请稍后刷新重试。`;
+    error.style.display = 'none';
+    showNotice(cached
+      ? 'GitHub API 暂时不可用，当前显示缓存数据，稍后刷新自动恢复。'
+      : 'GitHub API 暂时不可用（可能达到每小时访问限额），当前显示内置数据。');
   }
 }
 
@@ -376,8 +432,9 @@ function render() {
     const updated = new Date(r.pushed_at || r.updated_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'short' });
     const topics = (r.topics || []).slice(0, 3).map(t => `<span class="topic">${t}</span>`).join('');
     const descId = 'd_' + r.name;
+    const cachedDesc = state.readme[r.name] || (cacheGet(CACHE.readme) || {})[r.name];
     const hasDesc = !!(r.description || '').trim();
-    const desc = hasDesc ? r.description : `<span id="${descId}" class="desc-ph">加载摘要…</span>`;
+    const desc = hasDesc ? r.description : (cachedDesc || `<span id="${descId}" class="desc-ph">加载摘要…</span>`);
     return `
       <article class="card" data-name="${r.name}">
         <div class="card-top">
@@ -396,23 +453,27 @@ function render() {
   }).join('');
 }
 
-/* ===== 补充 README 摘要（无描述仓库） ===== */
+/* ===== 补充 README 摘要（无描述仓库，结果缓存到本地） ===== */
 async function loadReadmes(repos) {
-  const need = repos.filter(r => !(r.description || '').trim() && !state.readme[r.name]);
+  const readmeCache = cacheGet(CACHE.readme) || {};
+  const need = repos.filter(r => !(r.description || '').trim() && !readmeCache[r.name] && !state.readme[r.name]);
   for (const r of need) {
     try {
       const res = await fetch(`https://api.github.com/repos/${USERNAME}/${r.name}/readme`, { headers: { Accept: 'application/vnd.github.raw+json' } });
       if (!res.ok) throw new Error('no readme');
       const md = await res.text();
-      const summary = summarize(md);
-      state.readme[r.name] = summary || '暂无描述';
+      const summary = summarize(md) || '暂无描述';
+      state.readme[r.name] = summary;
+      readmeCache[r.name] = summary;
       const el = document.getElementById('d_' + r.name);
-      if (el) el.textContent = summary || '暂无描述';
+      if (el) el.textContent = summary;
     } catch (e) {
+      readmeCache[r.name] = '暂无描述';
       const el = document.getElementById('d_' + r.name);
       if (el) el.textContent = '暂无描述';
     }
   }
+  cacheSet(CACHE.readme, readmeCache);
 }
 
 function summarize(md) {
@@ -434,14 +495,23 @@ function summarize(md) {
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// 头像 & 简介
-fetch(`https://api.github.com/users/${USERNAME}`)
-  .then(r => r.json())
-  .then(u => {
-    if (u.avatar_url) document.getElementById('avatar').src = u.avatar_url;
-    if (u.bio) document.getElementById('bio').textContent = u.bio;
-  })
-  .catch(() => { document.getElementById('avatar').src = GITHUB_URL + '.png'; });
+// 头像 & 简介（缓存 1 天，避免消耗 API 限额）
+(function loadUser() {
+  const cached = cacheGet(CACHE.user);
+  if (cached) {
+    if (cached.avatar_url) document.getElementById('avatar').src = cached.avatar_url;
+    if (cached.bio) document.getElementById('bio').textContent = cached.bio;
+    return;
+  }
+  fetch(`https://api.github.com/users/${USERNAME}`)
+    .then(r => r.json())
+    .then(u => {
+      if (u.avatar_url) document.getElementById('avatar').src = u.avatar_url;
+      if (u.bio) document.getElementById('bio').textContent = u.bio;
+      cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio });
+    })
+    .catch(() => { document.getElementById('avatar').src = GITHUB_URL + '.png'; });
+})();
 
 load();
 </script>
