@@ -293,7 +293,7 @@ const FALLBACK_REPOS = [
    repos 缓存 10 分钟（减少匿名 API 消耗，避免触发 60 次/小时限制）
    readme 摘要永久缓存；user 信息缓存 1 天 */
 const CACHE = { repos: 'wb_repos', readme: 'wb_readme', user: 'wb_user' };
-const TTL = { repos: 10 * 60 * 1000, user: 24 * 60 * 60 * 1000 };
+const TTL = { repos: 10 * 60 * 1000, user: 24 * 60 * 60 * 1000, readme: 7 * 24 * 60 * 60 * 1000 };
 function cacheGet(key) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
 }
@@ -335,6 +335,10 @@ function applyRepos(repos) {
 
 async function load() {
   const error = document.getElementById('error');
+
+  // 0. README 摘要从本地缓存恢复，优先展示
+  const rmCache = cacheGet(CACHE.readme);
+  state.readme = (rmCache && Date.now() - rmCache.t < TTL.readme) ? rmCache.data : {};
 
   // 1. 新鲜缓存直接展示，不再请求网络
   const cached = cacheGet(CACHE.repos);
@@ -414,9 +418,10 @@ function render() {
     const updated = new Date(r.pushed_at || r.updated_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'short' });
     const topics = (r.topics || []).slice(0, 3).map(t => `<span class="topic">${t}</span>`).join('');
     const descId = 'd_' + r.name;
-    const cachedDesc = state.readme[r.name] || (cacheGet(CACHE.readme) || {})[r.name];
+    const cachedDesc = state.readme[r.name];
     const hasDesc = !!(r.description || '').trim();
-    const desc = hasDesc ? r.description : (cachedDesc || `<span id="${descId}" class="desc-ph">加载摘要…</span>`);
+    // 简介优先级：README 摘要 > 仓库描述 > 加载占位
+    const desc = cachedDesc || (hasDesc ? r.description : `<span id="${descId}" class="desc-ph">加载摘要…</span>`);
     return `
       <article class="card" data-name="${r.name}">
         <div class="card-top">
@@ -435,27 +440,26 @@ function render() {
   }).join('');
 }
 
-/* ===== 补充 README 摘要（无描述仓库，结果缓存到本地） ===== */
+/* ===== 补充 README 摘要（所有仓库，README 优先于仓库描述，结果缓存 7 天） ===== */
 async function loadReadmes(repos) {
-  const readmeCache = cacheGet(CACHE.readme) || {};
-  const need = repos.filter(r => !(r.description || '').trim() && !readmeCache[r.name] && !state.readme[r.name]);
+  const cache = cacheGet(CACHE.readme);
+  const readmeCache = (cache && Date.now() - cache.t < TTL.readme) ? cache.data : {};
+  const need = repos.filter(r => !readmeCache[r.name] && !state.readme[r.name]);
+  if (!need.length) return;
   for (const r of need) {
+    let summary = '';
     try {
       const res = await fetch(`https://api.github.com/repos/${USERNAME}/${r.name}/readme`, { headers: { Accept: 'application/vnd.github.raw+json' } });
       if (!res.ok) throw new Error('no readme');
-      const md = await res.text();
-      const summary = summarize(md) || '暂无描述';
-      state.readme[r.name] = summary;
-      readmeCache[r.name] = summary;
-      const el = document.getElementById('d_' + r.name);
-      if (el) el.textContent = summary;
-    } catch (e) {
-      readmeCache[r.name] = '暂无描述';
-      const el = document.getElementById('d_' + r.name);
-      if (el) el.textContent = '暂无描述';
-    }
+      summary = summarize(await res.text()) || '';
+    } catch (e) { /* 无 README 或网络失败，保留仓库描述 */ }
+    state.readme[r.name] = summary;
+    readmeCache[r.name] = summary;
+    const el = document.getElementById('d_' + r.name);   // 仅无描述仓库有占位元素
+    if (el) el.textContent = summary || '暂无描述';
   }
-  cacheSet(CACHE.readme, readmeCache);
+  cacheSet(CACHE.readme, { t: Date.now(), data: readmeCache });
+  render();   // 刷新，让有描述的仓库也切换到 README 摘要
 }
 
 function summarize(md) {
