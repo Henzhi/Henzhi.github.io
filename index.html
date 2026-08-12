@@ -98,14 +98,6 @@
     backdrop-filter: blur(6px); transition: all .15s ease;
   }
   .hero-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-2px); }
-  .stats { display: flex; justify-content: center; gap: 14px; margin-top: 26px; flex-wrap: wrap; position: relative; }
-  .stat {
-    min-width: 128px; padding: 14px 20px; border-radius: var(--radius);
-    background: var(--glass); border: 1px solid var(--border);
-    backdrop-filter: blur(8px); box-shadow: var(--shadow);
-  }
-  .stat b { display: block; font-size: 24px; color: var(--accent); font-weight: 800; }
-  .stat span { font-size: 12px; color: var(--text-2); }
 
   /* ===== Section 通用 ===== */
   section { padding: 44px 0 8px; }
@@ -205,8 +197,6 @@
   @media (max-width: 640px) {
     .hero { padding: 48px 0 40px; }
     .grid { grid-template-columns: 1fr; }
-    .stats { gap: 10px; }
-    .stat { min-width: 100px; padding: 12px 14px; }
   }
 </style>
 </head>
@@ -216,7 +206,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="avatar-ring"><img class="avatar" id="avatar" alt="avatar"></div>
+    <div class="avatar-ring"><img class="avatar" id="avatar" alt="avatar" src="https://github.com/Henzhi.png"></div>
     <h1 id="name">Henzhi</h1>
     <p class="tagline" id="tagline">AI 应用 · 效率工具 · 全栈开发</p>
     <!-- TODO: 把下面的个人简介改成你自己的介绍 -->
@@ -228,11 +218,6 @@
       </a>
       <!-- TODO: 可按需添加掘金 / 博客等链接 -->
       <a href="mailto:mahh315@163.com">✉️ mahh315@163.com</a>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="stat-repos">–</b><span>公开项目</span></div>
-      <div class="stat"><b id="stat-stars">–</b><span>Star</span></div>
-      <div class="stat"><b id="stat-forks">–</b><span>Fork</span></div>
     </div>
   </div>
 </header>
@@ -342,9 +327,6 @@ themeBtn.onclick = () => {
 /* ===== 加载仓库（缓存优先，减少 API 消耗） ===== */
 function applyRepos(repos) {
   state.repos = repos;
-  document.getElementById('stat-repos').textContent = repos.length;
-  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
-  document.getElementById('stat-forks').textContent = repos.reduce((s, r) => s + r.forks_count, 0);
   buildChips(repos);
   render();
   buildSkills(repos);
@@ -495,22 +477,32 @@ function summarize(md) {
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// 头像 & 简介（缓存 1 天，避免消耗 API 限额）
+// 头像 & 简介（缓存 1 天；API 不可用时回退到 GitHub 头像静态地址）
 (function loadUser() {
+  const avatarEl = document.getElementById('avatar');
+  const bioEl = document.getElementById('bio');
+  const fallbackAvatar = GITHUB_URL + '.png';
   const cached = cacheGet(CACHE.user);
-  if (cached) {
-    if (cached.avatar_url) document.getElementById('avatar').src = cached.avatar_url;
-    if (cached.bio) document.getElementById('bio').textContent = cached.bio;
+  if (cached && cached.avatar_url) {
+    avatarEl.src = cached.avatar_url;
+    if (cached.bio) bioEl.textContent = cached.bio;
     return;
   }
   fetch(`https://api.github.com/users/${USERNAME}`)
-    .then(r => r.json())
-    .then(u => {
-      if (u.avatar_url) document.getElementById('avatar').src = u.avatar_url;
-      if (u.bio) document.getElementById('bio').textContent = u.bio;
-      cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio });
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
     })
-    .catch(() => { document.getElementById('avatar').src = GITHUB_URL + '.png'; });
+    .then(u => {
+      if (u.avatar_url) {
+        avatarEl.src = u.avatar_url;
+        cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio || null });
+        if (u.bio) bioEl.textContent = u.bio;
+      } else {
+        avatarEl.src = fallbackAvatar;
+      }
+    })
+    .catch(() => { avatarEl.src = fallbackAvatar; });
 })();
 
 load();
