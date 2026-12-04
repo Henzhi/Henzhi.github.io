@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>躲开它 · Dodge</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f16; }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="躲避小游戏"></canvas>
+<script>
+'use strict';
+
+/* ===== 1. 常量（手感都在这里调） ===== */
+const CFG = {
+  fixedDt: 1 / 60,        // 固定物理步长
+  maxFrameDt: 0.1,        // 单帧最大累计时间，防切后台爆帧
+  dprCap: 2,              // HiDPI 上限
+  maxArenaW: 720,         // 赛道最大宽度，桌面/手机手感一致
+  refH: 720,              // 下落速度归一化参考高度
+
+  playerW: 30, playerH: 30,
+  playerBottom: 70,       // 玩家中心距底边
+  keySpeed: 440,          // 键盘横移 px/s
+  followSpeed: 1600,      // 玩家追 targetX 的限速 px/s
+  hitboxShrink: 0.76,     // 碰撞盒内缩，给擦边留宽容
+
+  obstacleWMin: 26, obstacleWMax: 62,
+  obstacleHMin: 22, obstacleHMax: 44,
+
+  baseFallSpeed: 200,     // 初始下落 px/s
+  fallSpeedGrowth: 9,     // 每秒增加 px/s
+  fallSpeedMax: 700,
+  baseSpawnInterval: 0.8, // 初始生成间隔 s
+  spawnIntervalDecay: 0.015,
+  minSpawnInterval: 0.24,
+  firstSpawnDelay: 0.4,
+  speedJitter: 0.12,      // 单个障碍速度随机 ±12%
+  safeGap: 50,            // 生成时保证的最小通道
+  spawnRetries: 6,
+
+  scorePerSecond: 10,
+};
+
+const C = {
+  bg: '#0b0f16', arena: '#111824', line: '#1e2938',
+  player: '#5ee0c0', glow: 'rgba(94,224,192,.16)',
+  obstacle: '#ff6b6b', top: '#ffb3a7',
+  text: '#e8eef7', sub: '#8c9bb0', accent: '#ffd166',
+  shade: 'rgba(7,10,16,.78)',
+};
+const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+/* ===== 2. 状态 ===== */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let VW = 0, VH = 0, W = 0, H = 0, OX = 0;   // 视口 / 赛道 / 赛道左偏移
+let state = 'ready';                          // ready | playing | gameover
+let elapsed = 0, score = 0, spawnTimer = 0;
+let last = performance.now(), acc = 0;
+const obstacles = [];
+const player = { x: 0, y: 0 };
+const input = { targetX: 0 };
+const keys = { left: false, right: false };
+
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ===== 3. 画布尺寸 / HiDPI ===== */
+function resize() {
+  VW = Math.max(240, Math.round(window.innerWidth));
+  VH = Math.max(320, Math.round(window.innerHeight));
+  W = Math.min(VW, CFG.maxArenaW);
+  H = VH;
+  OX = Math.round((VW - W) / 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, CFG.dprCap);
+  canvas.width = Math.round(VW * dpr);
+  canvas.height = Math.round(VH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);   // 之后全部按 CSS 像素绘制
+  const half = CFG.playerW / 2;
+  input.targetX = clamp(input.targetX || W / 2, half, W - half);
+  player.x = clamp(player.x || W / 2, half, W - half);
+  player.y = H - CFG.playerBottom - CFG.playerH / 2;
+}
+
+/* ===== 4. 输入 ===== */
+function start() {
+  state = 'playing';
+  elapsed = 0; score = 0;
+  obstacles.length = 0;
+  spawnTimer = CFG.firstSpawnDelay;
+  input.targetX = W / 2;
+  player.x = W / 2;
+  keys.left = keys.right = false;
+  acc = 0;
+}
+
+function pointerX(e) {
+  const r = canvas.getBoundingClientRect();
+  return (e.clientX - r.left) * (VW / r.width) - OX;
+}
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+  else if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+  else if (e.code === 'Space' || e.code === 'Enter') { if (state !== 'playing') start(); }
+  else return;
+  e.preventDefault();
+});
+addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+});
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (state !== 'playing') start();
+  input.targetX = clamp(pointerX(e), CFG.playerW / 2, W - CFG.playerW / 2);
+  if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (state !== 'playing') return;
+  input.targetX = clamp(pointerX(e), CFG.playerW / 2, W - CFG.playerW / 2);
+});
+addEventListener('resize', resize);
+
+/* ===== 5. 更新 ===== */
+function spawnInterval() {
+  return Math.max(CFG.minSpawnInterval, CFG.baseSpawnInterval - elapsed * CFG.spawnIntervalDecay);
+}
+
+function pickX(w) {
+  for (let i = 0; i < CFG.spawnRetries; i++) {
+    const x = rand(0, W - w);
+    const cx = x + w / 2;
+    let ok = true;
+    for (const o of obstacles) {
+      if (o.y > CFG.obstacleHMax * 2) continue;   // 只看仍在顶部的障碍
+      if (Math.abs(cx - (o.x + o.w / 2)) < (w + o.w) / 2 + CFG.safeGap) { ok = false; break; }
+    }
+    if (ok) return x;
+  }
+  return rand(0, W - w);   // 重试耗尽则接受（启发式，不保证绝对无死局）
+}
+
+function spawn() {
+  const w = rand(CFG.obstacleWMin, CFG.obstacleWMax);
+  const h = rand(CFG.obstacleHMin, CFG.obstacleHMax);
+  const scale = clamp(H / CFG.refH, 0.7, 1.6);
+  const v = Math.min(CFG.fallSpeedMax, CFG.baseFallSpeed + elapsed * CFG.fallSpeedGrowth)
+          * rand(1 - CFG.speedJitter, 1 + CFG.speedJitter) * scale;
+  obstacles.push({ x: pickX(w), y: -h - 4, w, h, vy: v });
+}
+
+function hit() {
+  const pw = CFG.playerW * CFG.hitboxShrink, ph = CFG.playerH * CFG.hitboxShrink;
+  for (const o of obstacles) {
+    const ow = o.w * CFG.hitboxShrink, oh = o.h * CFG.hitboxShrink;
+    if (Math.abs(player.x - (o.x + o.w / 2)) < (pw + ow) / 2 &&
+        Math.abs(player.y - (o.y + o.h / 2)) < (ph + oh) / 2) return true;
+  }
+  return false;
+}
+
+function update(dt) {
+  if (state !== 'playing') return;
+  elapsed += dt;
+  score += CFG.scorePerSecond * dt;
+
+  const half = CFG.playerW / 2;
+  const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  if (dir) input.targetX += dir * CFG.keySpeed * dt;
+  input.targetX = clamp(input.targetX, half, W - half);
+  player.x += clamp(input.targetX - player.x, -CFG.followSpeed * dt, CFG.followSpeed * dt);
+  player.y = H - CFG.playerBottom - CFG.playerH / 2;
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawn();
+    spawnTimer += spawnInterval();
+  }
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.y += o.vy * dt;
+    if (o.y > H + 12) obstacles.splice(i, 1);
+  }
+  if (hit()) state = 'gameover';
+}
+
+/* ===== 6. 渲染 ===== */
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function text(s, x, y, size, color, weight) {
+  ctx.fillStyle = color;
+  ctx.font = (weight || '600') + ' ' + size + 'px ' + FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+
+function render() {
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, VW, VH);
+  ctx.save();
+  ctx.translate(OX, 0);
+
+  ctx.fillStyle = C.arena;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0.5, 0); ctx.lineTo(0.5, H);
+  ctx.moveTo(W - 0.5, 0); ctx.lineTo(W - 0.5, H);
+  ctx.moveTo(0, H - CFG.playerBottom + CFG.playerH / 2 + 10.5);
+  ctx.lineTo(W, H - CFG.playerBottom + CFG.playerH / 2 + 10.5);
+  ctx.stroke();
+
+  for (const o of obstacles) {
+    ctx.fillStyle = C.obstacle; rr(o.x, o.y, o.w, o.h, 6); ctx.fill();
+    ctx.fillStyle = C.top;     rr(o.x + 3, o.y + 2, o.w - 6, 3, 1.5); ctx.fill();
+  }
+
+  ctx.fillStyle = C.glow;
+  rr(player.x - CFG.playerW / 2 - 9, player.y - CFG.playerH / 2 - 9, CFG.playerW + 18, CFG.playerH + 18, 14);
+  ctx.fill();
+  ctx.fillStyle = C.player;
+  rr(player.x - CFG.playerW / 2, player.y - CFG.playerH / 2, CFG.playerW, CFG.playerH, 8);
+  ctx.fill();
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = C.text;
+  ctx.font = '700 18px ' + FONT;
+  ctx.fillText('得分 ' + String(Math.floor(score)).padStart(5, '0'), 18, 18);
+  ctx.fillStyle = C.sub;
+  ctx.font = '500 13px ' + FONT;
+  ctx.fillText(elapsed.toFixed(1) + ' s', 18, 44);
+
+  if (state !== 'playing') {
+    ctx.fillStyle = C.shade;
+    ctx.fillRect(0, 0, W, H);
+    if (state === 'ready') {
+      text('躲 开 它', W / 2, H / 2 - 48, 34, C.text, '700');
+      text('左右移动，别被砸中', W / 2, H / 2 - 8, 15, C.sub);
+      text('← → / A D  ·  鼠标或手指拖动', W / 2, H / 2 + 20, 13, C.sub);
+      text('按空格 / 点击开始', W / 2, H / 2 + 66, 16, C.accent, '700');
+    } else {
+      text('被砸中了', W / 2, H / 2 - 62, 30, C.obstacle, '700');
+      text('本局得分 ' + Math.floor(score), W / 2, H / 2 - 18, 22, C.text, '700');
+      text('存活 ' + elapsed.toFixed(1) + ' 秒', W / 2, H / 2 + 14, 15, C.sub);
+      text('按空格 / 点击 再来一局', W / 2, H / 2 + 64, 16, C.accent, '700');
+    }
+  }
+  ctx.restore();
+}
+
+/* ===== 7. 主循环 ===== */
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, CFG.maxFrameDt);
+  last = now;
+  acc += dt;
+  let steps = 0;
+  while (acc >= CFG.fixedDt && steps < 8) {
+    update(CFG.fixedDt);
+    acc -= CFG.fixedDt;
+    steps++;
+  }
+  if (steps === 8) acc = 0;   // 卡顿后不追帧，直接丢弃积压
+  render();
+  requestAnimationFrame(frame);
+}
+
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
