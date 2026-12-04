@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Henzhi · 作品集</title>
+<meta name="description" content="Henzhi 的个人作品集 —— AI 应用 · 效率工具 · 全栈开发">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/187933208?v=4">
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --bg-2: #ffffff;
+    --card: #ffffff;
+    --border: #e1e4e8;
+    --text: #1f2328;
+    --text-2: #57606a;
+    --accent: #0969da;
+    --accent-2: #8250df;
+    --accent-soft: #ddf4ff;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(31,35,40,.06), 0 6px 20px rgba(31,35,40,.05);
+    --hero-grad: linear-gradient(170deg, #ffffff 0%, #eef4ff 55%, #f6f8fa 100%);
+    --glass: rgba(255,255,255,.75);
+  }
+  [data-theme="dark"] {
+    --bg: #0d1117;
+    --bg-2: #161b22;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-2: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #bc8cff;
+    --accent-soft: #1f3a5f;
+    --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
+    --hero-grad: linear-gradient(170deg, #161b22 0%, #10161f 55%, #0d1117 100%);
+    --glass: rgba(22,27,34,.75);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65;
+    transition: background .25s ease, color .25s ease;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 暗色模式按钮 ===== */
+  #theme-btn {
+    position: fixed; top: 18px; right: 18px; z-index: 99;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--glass);
+    color: var(--text); font-size: 17px; cursor: pointer;
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  #theme-btn:hover { transform: scale(1.08); border-color: var(--accent); }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative; overflow: hidden;
+    background: var(--hero-grad);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 0 56px; text-align: center;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 44px 44px; opacity: .35;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 30%, transparent 75%);
+  }
+  .avatar-ring {
+    position: relative; width: 112px; height: 112px; margin: 0 auto;
+  }
+  .avatar-ring::before {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--accent), var(--accent-2), #f78166, var(--accent));
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .avatar {
+    position: relative; width: 112px; height: 112px; border-radius: 50%;
+    border: 4px solid var(--bg-2); object-fit: cover; display: block;
+  }
+  .hero h1 { margin-top: 22px; font-size: 34px; letter-spacing: .5px; font-weight: 800; }
+  .hero .tagline {
+    margin-top: 8px; color: var(--accent); font-size: 15px; font-weight: 600; letter-spacing: 1px;
+  }
+  .hero .bio { margin: 12px auto 0; max-width: 600px; color: var(--text-2); font-size: 14.5px; }
+  .hero-links { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .hero-links a {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
+    padding: 7px 16px; font-size: 13px; color: var(--text);
+    backdrop-filter: blur(6px); transition: all .15s ease;
+  }
+  .hero-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+  .stats { display: flex; justify-content: center; gap: 14px; margin-top: 26px; flex-wrap: wrap; position: relative; }
+  .stat {
+    min-width: 128px; padding: 14px 20px; border-radius: var(--radius);
+    background: var(--glass); border: 1px solid var(--border);
+    backdrop-filter: blur(8px); box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 24px; color: var(--accent); font-weight: 800; }
+  .stat span { font-size: 12px; color: var(--text-2); }
+
+  /* ===== Section 通用 ===== */
+  section { padding: 44px 0 8px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .sec-head h2 {
+    font-size: 20px; font-weight: 800; letter-spacing: .3px; position: relative;
+    padding-left: 14px;
+  }
+  .sec-head h2::before {
+    content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 5px;
+    border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  }
+  .sec-head .more { font-size: 13px; color: var(--text-2); }
+  .sec-head .more:hover { color: var(--accent); }
+
+  /* ===== About ===== */
+  .about .lead { color: var(--text-2); font-size: 14.5px; max-width: 760px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .skill {
+    padding: 5px 14px; border-radius: 20px; font-size: 12.5px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    transition: all .15s ease; cursor: default;
+  }
+  .skill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .skill.hot { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+
+  /* ===== Toolbar ===== */
+  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
+  .search {
+    flex: 1; min-width: 220px; padding: 10px 15px;
+    border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
+    background: var(--card); color: var(--text); outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 13px; border: 1px solid var(--border); border-radius: 18px;
+    font-size: 12.5px; background: var(--card); color: var(--text-2); cursor: pointer;
+    transition: all .15s ease; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ===== 项目卡片 ===== */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;
+    padding-bottom: 60px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 18px 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0; transition: opacity .18s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(31,35,40,.13); }
+  .card:hover::before { opacity: 1; }
+  .card-top { display: flex; align-items: center; gap: 10px; }
+  .card-logo {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+    color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+  }
+  .card h3 { font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+  .card h3 a { color: var(--text); }
+  .card h3 a:hover { color: var(--accent); text-decoration: none; }
+  .card .star { font-size: 11.5px; color: var(--text-2); flex-shrink: 0; margin-left: auto; }
+  .desc { font-size: 13px; color: var(--text-2); flex: 1; min-height: 42px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; min-height: 6px; }
+  .topic { font-size: 11px; padding: 2px 9px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+  .card-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 12px; }
+  .lang { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .updated { margin-left: auto; font-size: 11px; opacity: .85; }
+
+  .status-msg { text-align: center; padding: 56px 24px; color: var(--text-2); display: none; }
+  .error-box { text-align: center; padding: 24px; margin: 24px auto; max-width: 640px; background: #ffebe9; border: 1px solid #ff818266; border-radius: var(--radius); color: #cf222e; font-size: 14px; }
+  .notice {
+    text-align: center; padding: 9px 16px; margin: 0 auto 18px; max-width: 680px;
+    background: #fff8c5; border: 1px solid #d4a72c66; border-radius: 10px;
+    color: #9a6700; font-size: 12.5px;
+  }
+  [data-theme="dark"] .notice { background: #2d2413; border-color: #d4a72c55; color: #d4a72c; }
+
+  /* ===== Footer ===== */
+  footer {
+    text-align: center; padding: 28px 24px; color: var(--text-2); font-size: 12.5px;
+    border-top: 1px solid var(--border); background: var(--bg-2);
+  }
+  footer .foot-links { display: flex; justify-content: center; gap: 18px; margin-bottom: 8px; }
+  footer .foot-links a { color: var(--text-2); font-size: 13px; }
+  footer .foot-links a:hover { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 48px 0 40px; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { gap: 10px; }
+    .stat { min-width: 100px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button id="theme-btn" title="切换主题">🌙</button>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="avatar-ring"><img class="avatar" id="avatar" alt="avatar"></div>
+    <h1 id="name">Henzhi</h1>
+    <p class="tagline" id="tagline">AI 应用 · 效率工具 · 全栈开发</p>
+    <!-- TODO: 把下面的个人简介改成你自己的介绍 -->
+    <p class="bio" id="bio">喜欢把零散想法变成能用的工具。这里收录了我的公开项目与一些实践作品，欢迎交流。</p>
+    <div class="hero-links">
+      <a href="https://github.com/Henzhi" target="_blank" rel="noopener">
+        <svg height="15" width="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <!-- TODO: 可按需添加掘金 / 博客等链接 -->
+      <a href="mailto:mahh315@163.com">✉️ mahh315@163.com</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-repos">–</b><span>公开项目</span></div>
+      <div class="stat"><b id="stat-stars">–</b><span>Star</span></div>
+      <div class="stat"><b id="stat-forks">–</b><span>Fork</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="about">
+  <div class="wrap">
+    <div class="sec-head"><h2>关于我</h2></div>
+    <!-- TODO: 修改下面这段自我介绍 -->
+    <p class="lead">从想法到落地，我热衷于把 AI 能力与日常效率结合起来，做一些小而好用的工具。技术栈覆盖前端、后端与移动端，也会为不同场景快速构建原型。</p>
+    <div class="skills" id="skills"></div>
+  </div>
+</section>
+
+<section class="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>项目作品</h2>
+      <a class="more" href="https://github.com/Henzhi?tab=repositories" target="_blank" rel="noopener">查看全部 →</a>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="search" type="text" placeholder="搜索项目名称 / 描述 / 标签...">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="notice" id="notice" style="display:none"></div>
+    <div class="grid" id="grid"></div>
+    <div class="status-msg" id="loading">正在从 GitHub 拉取项目…</div>
+    <div class="status-msg" id="empty" style="display:none">没有匹配的项目。</div>
+    <div class="error-box" id="error" style="display:none"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-links">
+    <a href="https://github.com/Henzhi" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:mahh315@163.com">mahh315@163.com</a>
+  </div>
+  <span>© <span id="year"></span> Henzhi · Powered by GitHub Pages</span>
+</footer>
+
+<script>
+const USERNAME = 'Henzhi';
+const GITHUB_URL = 'https://github.com/' + USERNAME;
+
+// 语言 -> 颜色 与 图标
+const LANG_STYLE = {
+  Python: { c: '#3572A5', i: '🐍' }, Java: { c: '#b07219', i: '☕' }, Kotlin: { c: '#A97BFF', i: '🛠️' },
+  'TypeScript': { c: '#3178c6', i: '🟦' }, JavaScript: { c: '#f1e05a', i: '🟨' }, HTML: { c: '#e34c26', i: '🌐' },
+  CSS: { c: '#663399', i: '🎨' }, Go: { c: '#00ADD8', i: '🐹' }, Rust: { c: '#dea584', i: '🦀' },
+  'C++': { c: '#f34b7d', i: '⚙️' }, 'C#': { c: '#178600', i: '🔷' }, Swift: { c: '#F05138', i: '🕊️' },
+  PHP: { c: '#4F5D95', i: '🐘' }, Shell: { c: '#89e051', i: '🐚' }, Vue: { c: '#41b883', i: '💚' },
+  Dart: { c: '#00B4AB', i: '🎯' }, Jupyter: { c: '#DA5B0B', i: '📓' }
+};
+const FALLBACK = { c: '#8b949e', i: '📦' };
+const lstyle = l => LANG_STYLE[l] || FALLBACK;
+
+const state = { repos: [], lang: '全部', readme: {} };
+
+/* ===== 内置兜底数据（API 不可用时的保底展示） =====
+   说明：这是最近一次同步的项目快照，API 恢复后会自动用实时数据覆盖。
+   无官方描述的仓库，此处描述按名称推断，可在对应 GitHub 仓库补充 README 后自动更新。 */
+const FALLBACK_REPOS = [
+  { name: 'select-ask-ai', description: '划词问AI —— 选中文字一键询问 DeepSeek（浏览器油猴脚本 + 桌面端工具）', language: 'Python', stargazers_count: 1, forks_count: 0, pushed_at: '2026-08-07T09:13:24Z', html_url: 'https://github.com/Henzhi/select-ask-ai', topics: [] },
+  { name: 'Law-RAG-Agent', description: '基于 RAG 的法律问答智能体', language: 'Python', stargazers_count: 0, forks_count: 0, pushed_at: '2026-08-07T03:55:18Z', html_url: 'https://github.com/Henzhi/Law-RAG-Agent', topics: [] },
+  { name: 'LexAgent', description: '法律智能体，面向法律场景的对话助手。', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-06T11:59:42Z', html_url: 'https://github.com/Henzhi/LexAgent', topics: [] },
+  { name: 'AdminPanel', description: '北京化工大学实验课程项目 —— 简易版后台管理子系统开发', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T02:50:24Z', html_url: 'https://github.com/Henzhi/AdminPanel', topics: [] },
+  { name: 'StarTrace', description: '星迹追踪工具', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T11:34:24Z', html_url: 'https://github.com/Henzhi/StarTrace', topics: [] },
+  { name: 'RelicAdmin', description: '后台管理系统', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-23T02:23:40Z', html_url: 'https://github.com/Henzhi/RelicAdmin', topics: [] },
+  { name: 'voice-draw', description: '语音驱动绘画的小工具', language: 'TypeScript', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-14T14:29:24Z', html_url: 'https://github.com/Henzhi/voice-draw', topics: [] },
+  { name: 'IdeaForge', description: 'Turn your scattered thoughts into a story.', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-02T13:00:05Z', html_url: 'https://github.com/Henzhi/IdeaForge', topics: [] }
+];
+
+/* ===== localStorage 缓存工具 =====
+   repos 缓存 10 分钟（减少匿名 API 消耗，避免触发 60 次/小时限制）
+   readme 摘要永久缓存；user 信息缓存 1 天 */
+const CACHE = { repos: 'wb_repos', readme: 'wb_readme', user: 'wb_user' };
+const TTL = { repos: 10 * 60 * 1000, user: 24 * 60 * 60 * 1000 };
+function cacheGet(key) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function cacheSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+function showNotice(msg) {
+  const el = document.getElementById('notice');
+  if (!el) return;
+  if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+/* ===== 主题切换 ===== */
+const themeBtn = document.getElementById('theme-btn');
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.dataset.theme = saved;
+else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+const applyBtn = () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.textContent = dark ? '☀️' : '🌙';
+};
+applyBtn();
+themeBtn.onclick = () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  localStorage.setItem('theme', dark ? 'light' : 'dark');
+  applyBtn();
+};
+
+/* ===== 加载仓库（缓存优先，减少 API 消耗） ===== */
+function applyRepos(repos) {
+  state.repos = repos;
+  document.getElementById('stat-repos').textContent = repos.length;
+  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
+  document.getElementById('stat-forks').textContent = repos.reduce((s, r) => s + r.forks_count, 0);
+  buildChips(repos);
+  render();
+  buildSkills(repos);
+  loadReadmes(repos);
+}
+
+async function load() {
+  const error = document.getElementById('error');
+
+  // 1. 新鲜缓存直接展示，不再请求网络
+  const cached = cacheGet(CACHE.repos);
+  if (cached && Date.now() - cached.t < TTL.repos) {
+    showNotice('');
+    applyRepos(cached.data);
+    return;
+  }
+
+  // 2. 无缓存/过期：先用兜底数据顶着，同时请求网络更新
+  const stale = cached ? cached.data : FALLBACK_REPOS;
+  applyRepos(stale);
+  showNotice(cached ? '正在刷新数据…' : '正在从 GitHub 拉取项目…');
+
+  try {
+    const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=100`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let repos = await res.json();
+    repos = repos
+      .filter(r => !r.fork)
+      .filter(r => r.name.toLowerCase() !== `${USERNAME.toLowerCase()}.github.io`);
+    cacheSet(CACHE.repos, { t: Date.now(), data: repos });
+    showNotice('');
+    applyRepos(repos);
+  } catch (e) {
+    error.style.display = 'none';
+    showNotice(cached
+      ? 'GitHub API 暂时不可用，当前显示缓存数据，稍后刷新自动恢复。'
+      : 'GitHub API 暂时不可用（可能达到每小时访问限额），当前显示内置数据。');
+  }
+}
+
+function buildChips(repos) {
+  const langs = ['全部', ...new Set(repos.map(r => r.language).filter(Boolean))];
+  const chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  langs.forEach(lang => {
+    const el = document.createElement('button');
+    el.className = 'chip' + (lang === state.lang ? ' active' : '');
+    el.textContent = lang;
+    el.onclick = () => {
+      state.lang = lang;
+      chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === el));
+      render();
+    };
+    chips.appendChild(el);
+  });
+}
+
+function buildSkills(repos) {
+  const langs = [...new Set(repos.map(r => r.language).filter(Boolean))];
+  // 领域标签（静态）+ 语言标签（动态）
+  const domains = ['AI 应用', '效率工具', '全栈开发', '原型设计'];
+  const el = document.getElementById('skills');
+  el.innerHTML = domains.map((d, i) => `<span class="skill hot">${d}</span>`).join('')
+    + langs.map(l => `<span class="skill">${l}</span>`).join('');
+}
+
+/* ===== 渲染卡片 ===== */
+function render() {
+  const kw = document.getElementById('search').value.trim().toLowerCase();
+  const list = state.repos.filter(r => {
+    const okLang = state.lang === '全部' || r.language === state.lang;
+    const text = (r.name + ' ' + (r.description || '') + ' ' + (r.language || '') + ' ' + (r.topics || []).join(' ')).toLowerCase();
+    return okLang && (!kw || text.includes(kw));
+  });
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const loading = document.getElementById('loading');
+  loading.style.display = 'none';
+  if (!list.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  grid.innerHTML = list.map(r => {
+    const st = lstyle(r.language);
+    const updated = new Date(r.pushed_at || r.updated_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'short' });
+    const topics = (r.topics || []).slice(0, 3).map(t => `<span class="topic">${t}</span>`).join('');
+    const descId = 'd_' + r.name;
+    const cachedDesc = state.readme[r.name] || (cacheGet(CACHE.readme) || {})[r.name];
+    const hasDesc = !!(r.description || '').trim();
+    const desc = hasDesc ? r.description : (cachedDesc || `<span id="${descId}" class="desc-ph">加载摘要…</span>`);
+    return `
+      <article class="card" data-name="${r.name}">
+        <div class="card-top">
+          <span class="card-logo" style="background:linear-gradient(135deg, ${st.c}, ${st.c}cc)">${st.i}</span>
+          <h3><a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a></h3>
+          <span class="star">★ ${r.stargazers_count}</span>
+        </div>
+        <p class="desc" id="${descId}">${desc}</p>
+        ${topics ? `<div class="topics">${topics}</div>` : ''}
+        <div class="card-meta">
+          ${r.language ? `<span class="lang"><span class="dot" style="background:${st.c}"></span>${r.language}</span>` : ''}
+          <span title="Fork">⑂ ${r.forks_count}</span>
+          <span class="updated">${updated}</span>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+/* ===== 补充 README 摘要（无描述仓库，结果缓存到本地） ===== */
+async function loadReadmes(repos) {
+  const readmeCache = cacheGet(CACHE.readme) || {};
+  const need = repos.filter(r => !(r.description || '').trim() && !readmeCache[r.name] && !state.readme[r.name]);
+  for (const r of need) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${USERNAME}/${r.name}/readme`, { headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (!res.ok) throw new Error('no readme');
+      const md = await res.text();
+      const summary = summarize(md) || '暂无描述';
+      state.readme[r.name] = summary;
+      readmeCache[r.name] = summary;
+      const el = document.getElementById('d_' + r.name);
+      if (el) el.textContent = summary;
+    } catch (e) {
+      readmeCache[r.name] = '暂无描述';
+      const el = document.getElementById('d_' + r.name);
+      if (el) el.textContent = '暂无描述';
+    }
+  }
+  cacheSet(CACHE.readme, readmeCache);
+}
+
+function summarize(md) {
+  // 跳过标题行 / 图片行 / 空行，取第一个像样的段落
+  const lines = md.split('\n');
+  for (const raw of lines) {
+    const line = raw.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trim();
+    if (!line || line.startsWith('#') || line.startsWith('```') || line.startsWith('|')) continue;
+    const clean = line
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[`*_>~]/g, '')
+      .replace(/^[-+•]?\s*/, '')
+      .trim();
+    if (clean.length > 8) return clean.slice(0, 90) + (clean.length > 90 ? '…' : '');
+  }
+  return '';
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// 头像 & 简介（缓存 1 天，避免消耗 API 限额）
+(function loadUser() {
+  const cached = cacheGet(CACHE.user);
+  if (cached) {
+    if (cached.avatar_url) document.getElementById('avatar').src = cached.avatar_url;
+    if (cached.bio) document.getElementById('bio').textContent = cached.bio;
+    return;
+  }
+  fetch(`https://api.github.com/users/${USERNAME}`)
+    .then(r => r.json())
+    .then(u => {
+      if (u.avatar_url) document.getElementById('avatar').src = u.avatar_url;
+      if (u.bio) document.getElementById('bio').textContent = u.bio;
+      cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio });
+    })
+    .catch(() => { document.getElementById('avatar').src = GITHUB_URL + '.png'; });
+})();
+
+load();
+</script>
+</body>
+</html>

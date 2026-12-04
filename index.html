@@ -1,519 +1,766 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="night">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Henzhi · 作品集</title>
-<meta name="description" content="Henzhi 的个人作品集 —— AI 应用 · 效率工具 · 全栈开发">
-<link rel="icon" href="https://avatars.githubusercontent.com/u/187933208?v=4">
+<title>星屑导航 · Henzhi</title>
+<meta name="description" content="Henzhi 的个人导航页 —— 收藏常去的地方，樱花与星光作伴。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff8ac4' d='M32 2l7 20 20 7-20 7-7 20-7-20-20-7 20-7z'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #f6f8fa;
-    --bg-2: #ffffff;
-    --card: #ffffff;
-    --border: #e1e4e8;
-    --text: #1f2328;
-    --text-2: #57606a;
-    --accent: #0969da;
-    --accent-2: #8250df;
-    --accent-soft: #ddf4ff;
-    --radius: 14px;
-    --shadow: 0 1px 3px rgba(31,35,40,.06), 0 6px 20px rgba(31,35,40,.05);
-    --hero-grad: linear-gradient(170deg, #ffffff 0%, #eef4ff 55%, #f6f8fa 100%);
-    --glass: rgba(255,255,255,.75);
-  }
-  [data-theme="dark"] {
-    --bg: #0d1117;
-    --bg-2: #161b22;
-    --card: #161b22;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-2: #8b949e;
-    --accent: #58a6ff;
-    --accent-2: #bc8cff;
-    --accent-soft: #1f3a5f;
-    --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.3);
-    --hero-grad: linear-gradient(170deg, #161b22 0%, #10161f 55%, #0d1117 100%);
-    --glass: rgba(22,27,34,.75);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.65;
-    transition: background .25s ease, color .25s ease;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+/* ============ 主题变量：夜 / 昼 ============ */
+:root {
+  --bg: #0c0f27;
+  --bg2: #1a1740;
+  --ink: #f6f2ff;
+  --ink2: #b8b2d6;
+  --glass: rgba(255,255,255,.065);
+  --glass2: rgba(255,255,255,.11);
+  --line: rgba(255,255,255,.14);
+  --pink: #ff8ac4;
+  --violet: #a98bff;
+  --cyan: #7fe3ff;
+  --grad: linear-gradient(100deg, #ff8ac4 0%, #c79bff 45%, #7fe3ff 100%);
+  --glow1: rgba(169,139,255,.30);
+  --glow2: rgba(255,138,196,.24);
+  --glow3: rgba(127,227,255,.14);
+  --shadow: 0 10px 34px rgba(0,0,0,.32);
+  --card-hover: rgba(255,138,196,.22);
+  --sky-op: .55;
+}
+html[data-theme="day"] {
+  --bg: #fff4fa;
+  --bg2: #edf1ff;
+  --ink: #33254d;
+  --ink2: #756689;
+  --glass: rgba(255,255,255,.60);
+  --glass2: rgba(255,255,255,.86);
+  --line: rgba(124,88,166,.18);
+  --pink: #f263a6;
+  --violet: #8561e8;
+  --cyan: #2f9fd6;
+  --grad: linear-gradient(100deg, #f263a6 0%, #9a70f0 45%, #2f9fd6 100%);
+  --glow1: rgba(169,139,255,.20);
+  --glow2: rgba(255,138,196,.22);
+  --glow3: rgba(127,227,255,.16);
+  --shadow: 0 10px 28px rgba(120,80,160,.14);
+  --card-hover: rgba(242,99,166,.20);
+  --sky-op: .12;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  font-family: "PingFang SC", "Microsoft YaHei", "YouYuan", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 680px at 10% -12%, var(--glow1), transparent 62%),
+    radial-gradient(900px 620px at 92% 4%, var(--glow2), transparent 62%),
+    radial-gradient(900px 800px at 50% 112%, var(--glow3), transparent 62%),
+    linear-gradient(165deg, var(--bg), var(--bg2));
+  background-attachment: fixed;
+  line-height: 1.6;
+  transition: color .3s ease;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button, input { font-family: inherit; }
 
-  /* ===== 暗色模式按钮 ===== */
-  #theme-btn {
-    position: fixed; top: 18px; right: 18px; z-index: 99;
-    width: 38px; height: 38px; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--glass);
-    color: var(--text); font-size: 17px; cursor: pointer;
-    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
-    transition: transform .15s ease, border-color .15s ease;
-  }
-  #theme-btn:hover { transform: scale(1.08); border-color: var(--accent); }
+/* ============ 背景装饰 ============ */
+.aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aurora i {
+  position: absolute; display: block; border-radius: 50%;
+  filter: blur(70px); opacity: .42;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { width: 380px; height: 380px; left: -90px; top: 12%; background: #9a6cff; }
+.aurora i:nth-child(2) { width: 320px; height: 320px; right: -70px; top: 34%; background: #ff7bb8; animation-delay: -7s; }
+.aurora i:nth-child(3) { width: 300px; height: 300px; left: 42%; bottom: -140px; background: #64c9ff; animation-delay: -14s; opacity: .28; }
+@keyframes drift { to { transform: translate3d(70px, -50px, 0) scale(1.18); } }
+#sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+#sky b { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: var(--sky-op); animation: twinkle 3s ease-in-out infinite; }
+#sky b.big { width: 3px; height: 3px; box-shadow: 0 0 8px 2px rgba(255,255,255,.5); }
+@keyframes twinkle { 0%,100% { opacity: .12; } 50% { opacity: var(--sky-op); } }
+#petals { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 
-  /* ===== Hero ===== */
-  .hero {
-    position: relative; overflow: hidden;
-    background: var(--hero-grad);
-    border-bottom: 1px solid var(--border);
-    padding: 64px 0 56px; text-align: center;
-  }
-  .hero::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(var(--border) 1px, transparent 1px),
-                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: 44px 44px; opacity: .35;
-    mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 30%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, #000 30%, transparent 75%);
-  }
-  .avatar-ring {
-    position: relative; width: 112px; height: 112px; margin: 0 auto;
-  }
-  .avatar-ring::before {
-    content: ""; position: absolute; inset: -5px; border-radius: 50%;
-    background: conic-gradient(from 0deg, var(--accent), var(--accent-2), #f78166, var(--accent));
-    animation: spin 8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .avatar {
-    position: relative; width: 112px; height: 112px; border-radius: 50%;
-    border: 4px solid var(--bg-2); object-fit: cover; display: block;
-  }
-  .hero h1 { margin-top: 22px; font-size: 34px; letter-spacing: .5px; font-weight: 800; }
-  .hero .tagline {
-    margin-top: 8px; color: var(--accent); font-size: 15px; font-weight: 600; letter-spacing: 1px;
-  }
-  .hero .bio { margin: 12px auto 0; max-width: 600px; color: var(--text-2); font-size: 14.5px; }
-  .hero-links { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; }
-  .hero-links a {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: var(--glass); border: 1px solid var(--border); border-radius: 24px;
-    padding: 7px 16px; font-size: 13px; color: var(--text);
-    backdrop-filter: blur(6px); transition: all .15s ease;
-  }
-  .hero-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-2px); }
-  .stats { display: flex; justify-content: center; gap: 14px; margin-top: 26px; flex-wrap: wrap; position: relative; }
-  .stat {
-    min-width: 128px; padding: 14px 20px; border-radius: var(--radius);
-    background: var(--glass); border: 1px solid var(--border);
-    backdrop-filter: blur(8px); box-shadow: var(--shadow);
-  }
-  .stat b { display: block; font-size: 24px; color: var(--accent); font-weight: 800; }
-  .stat span { font-size: 12px; color: var(--text-2); }
+/* ============ 布局 ============ */
+.app { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 0 26px 70px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 0 0; }
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-mark {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center;
+  border-radius: 15px; font-size: 22px; color: #fff;
+  background: var(--grad); box-shadow: 0 6px 22px rgba(255,138,196,.35);
+  animation: bob 4s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(-4px) rotate(8deg); } }
+.brand-title { font-size: 20px; font-weight: 800; letter-spacing: 2px; line-height: 1.25; }
+.brand-sub { font-size: 10.5px; letter-spacing: 1.4px; color: var(--ink2); margin-top: 1px; }
+.top-right { display: flex; align-items: center; gap: 12px; }
+.clock { text-align: right; line-height: 1.25; }
+.clock #clock-time { font-size: 19px; font-weight: 700; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+.clock #clock-date { display: block; font-size: 11px; color: var(--ink2); letter-spacing: .6px; }
+.icon-btn {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: var(--glass2); color: var(--ink);
+  font-size: 17px; backdrop-filter: blur(12px); transition: transform .2s, border-color .2s;
+}
+.icon-btn:hover { transform: rotate(20deg) scale(1.08); border-color: var(--pink); }
 
-  /* ===== Section 通用 ===== */
-  section { padding: 44px 0 8px; }
-  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-  .sec-head h2 {
-    font-size: 20px; font-weight: 800; letter-spacing: .3px; position: relative;
-    padding-left: 14px;
-  }
-  .sec-head h2::before {
-    content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 5px;
-    border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent-2));
-  }
-  .sec-head .more { font-size: 13px; color: var(--text-2); }
-  .sec-head .more:hover { color: var(--accent); }
+/* ============ Hero ============ */
+.hero { text-align: center; padding: 58px 0 8px; }
+.greeting { font-size: 13px; color: var(--ink2); letter-spacing: 2px; }
+.hero h2 {
+  margin-top: 10px; font-size: clamp(32px, 5.4vw, 52px); font-weight: 900; letter-spacing: 5px;
+  background: var(--grad); background-size: 220% auto; -webkit-background-clip: text;
+  background-clip: text; color: transparent;
+  animation: shine 5s linear infinite;
+}
+@keyframes shine { to { background-position: 220% center; } }
+.hero .kana { font-size: 12px; color: var(--ink2); letter-spacing: 3.5px; margin-top: 4px; }
+.type-line {
+  margin: 26px auto 0; min-height: 30px; font-size: 15px; letter-spacing: .5px;
+  color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 2px;
+}
+.type-line .quote { color: var(--pink); font-size: 19px; line-height: 1; }
+#typewriter { min-width: 10px; }
+.caret { color: var(--violet); animation: blink 1s step-end infinite; font-size: 14px; }
+@keyframes blink { 50% { opacity: 0; } }
 
-  /* ===== About ===== */
-  .about .lead { color: var(--text-2); font-size: 14.5px; max-width: 760px; }
-  .skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .skill {
-    padding: 5px 14px; border-radius: 20px; font-size: 12.5px;
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    transition: all .15s ease; cursor: default;
-  }
-  .skill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-  .skill.hot { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+.search-box {
+  display: flex; align-items: center; gap: 9px; max-width: 720px; margin: 30px auto 0;
+  padding: 7px 8px 7px 7px; border-radius: 999px;
+  background: var(--glass2); border: 1px solid var(--line);
+  backdrop-filter: blur(18px); box-shadow: var(--shadow);
+  transition: box-shadow .25s, border-color .25s;
+}
+.search-box:focus-within { border-color: var(--pink); box-shadow: 0 0 0 4px var(--card-hover), var(--shadow); }
+.engine {
+  border: 0; border-radius: 999px; padding: 10px 15px; font-size: 12.5px; font-weight: 700;
+  color: #fff; background: var(--grad); cursor: pointer; white-space: nowrap; flex: none;
+  transition: filter .2s, transform .2s;
+}
+.engine:hover { filter: brightness(1.12); transform: translateY(-1px); }
+#search {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  color: var(--ink); font-size: 14.5px; padding: 4px 2px;
+}
+#search::placeholder { color: var(--ink2); opacity: .85; }
+kbd {
+  flex: none; font-size: 11px; color: var(--ink2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 1px 7px; background: var(--glass);
+}
+.go {
+  flex: none; border: 0; border-radius: 999px; padding: 10px 18px; font-size: 13px;
+  font-weight: 700; color: var(--ink); background: var(--glass); cursor: pointer;
+  border: 1px solid var(--line); transition: background .2s, color .2s;
+}
+.go:hover { background: var(--pink); color: #fff; }
+.hint { margin-top: 11px; font-size: 11.5px; color: var(--ink2); min-height: 18px; letter-spacing: .3px; }
+.hint.warn { color: var(--pink); }
 
-  /* ===== Toolbar ===== */
-  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
-  .search {
-    flex: 1; min-width: 220px; padding: 10px 15px;
-    border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
-    background: var(--card); color: var(--text); outline: none; transition: border-color .15s ease, box-shadow .15s ease;
-  }
-  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip {
-    padding: 5px 13px; border: 1px solid var(--border); border-radius: 18px;
-    font-size: 12.5px; background: var(--card); color: var(--text-2); cursor: pointer;
-    transition: all .15s ease; user-select: none;
-  }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* ============ 分类 ============ */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin: 30px 0 34px; }
+.chip {
+  border: 1px solid var(--line); background: var(--glass); color: var(--ink2);
+  border-radius: 999px; padding: 7px 17px; font-size: 12.5px; cursor: pointer;
+  backdrop-filter: blur(10px); transition: all .2s ease;
+}
+.chip:hover { color: var(--ink); border-color: var(--pink); transform: translateY(-2px); }
+.chip.active { color: #fff; border-color: transparent; background: var(--grad); box-shadow: 0 5px 18px var(--card-hover); }
 
-  /* ===== 项目卡片 ===== */
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;
-    padding-bottom: 60px;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px 18px 16px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
-    transition: transform .18s ease, box-shadow .18s ease;
-  }
-  .card::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0; transition: opacity .18s ease;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(31,35,40,.13); }
-  .card:hover::before { opacity: 1; }
-  .card-top { display: flex; align-items: center; gap: 10px; }
-  .card-logo {
-    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 19px;
-    color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
-  }
-  .card h3 { font-size: 15.5px; font-weight: 700; line-height: 1.35; }
-  .card h3 a { color: var(--text); }
-  .card h3 a:hover { color: var(--accent); text-decoration: none; }
-  .card .star { font-size: 11.5px; color: var(--text-2); flex-shrink: 0; margin-left: auto; }
-  .desc { font-size: 13px; color: var(--text-2); flex: 1; min-height: 42px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .topics { display: flex; flex-wrap: wrap; gap: 6px; min-height: 6px; }
-  .topic { font-size: 11px; padding: 2px 9px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-  .card-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 12px; }
-  .lang { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  .updated { margin-left: auto; font-size: 11px; opacity: .85; }
+/* ============ 分组与卡片 ============ */
+.group { margin-bottom: 34px; }
+.group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+.group-head .gi { font-size: 17px; color: var(--pink); }
+.group-head h3 { font-size: 16px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.group-head .en { font-size: 10px; letter-spacing: 2px; color: var(--ink2); white-space: nowrap; }
+.group-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 13px; }
+.link-card {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 76px;
+  padding: 13px 14px; border-radius: 18px; overflow: hidden;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); box-shadow: 0 3px 12px rgba(0,0,0,.06);
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, border-color .22s;
+}
+.link-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.20) 50%, transparent 70%);
+  transform: translateX(-130%); transition: transform .6s ease;
+}
+.link-card:hover { transform: translateY(-5px); border-color: var(--pink); box-shadow: 0 14px 30px var(--card-hover); }
+.link-card:hover::after { transform: translateX(130%); }
+.licon {
+  flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.5px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 4px 12px rgba(0,0,0,.16);
+}
+.lbody { flex: 1; min-width: 0; }
+.lname { display: block; font-size: 13.8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ldesc { display: block; font-size: 11.2px; color: var(--ink2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.larrow { flex: none; font-size: 13px; color: var(--pink); opacity: 0; transform: translate(-5px, 5px); transition: .22s; }
+.link-card:hover .larrow { opacity: 1; transform: none; }
+.empty { text-align: center; padding: 60px 20px; color: var(--ink2); font-size: 14px; }
+.empty .big { display: block; font-size: 34px; margin-bottom: 10px; }
 
-  .status-msg { text-align: center; padding: 56px 24px; color: var(--text-2); display: none; }
-  .error-box { text-align: center; padding: 24px; margin: 24px auto; max-width: 640px; background: #ffebe9; border: 1px solid #ff818266; border-radius: var(--radius); color: #cf222e; font-size: 14px; }
-  .notice {
-    text-align: center; padding: 9px 16px; margin: 0 auto 18px; max-width: 680px;
-    background: #fff8c5; border: 1px solid #d4a72c66; border-radius: 10px;
-    color: #9a6700; font-size: 12.5px;
-  }
-  [data-theme="dark"] .notice { background: #2d2413; border-color: #d4a72c55; color: #d4a72c; }
+footer {
+  text-align: center; padding-top: 22px; border-top: 1px solid var(--line);
+  color: var(--ink2); font-size: 11.5px; letter-spacing: .5px;
+}
+footer a { color: var(--pink); }
+footer a:hover { text-decoration: underline; }
 
-  /* ===== Footer ===== */
-  footer {
-    text-align: center; padding: 28px 24px; color: var(--text-2); font-size: 12.5px;
-    border-top: 1px solid var(--border); background: var(--bg-2);
-  }
-  footer .foot-links { display: flex; justify-content: center; gap: 18px; margin-bottom: 8px; }
-  footer .foot-links a { color: var(--text-2); font-size: 13px; }
-  footer .foot-links a:hover { color: var(--accent); text-decoration: none; }
+/* ============ 看板娘 ============ */
+.mascot {
+  position: fixed; right: 20px; bottom: 14px; z-index: 20; width: 146px;
+  cursor: pointer; user-select: none; filter: drop-shadow(0 10px 20px rgba(0,0,0,.28));
+  transition: transform .25s ease;
+}
+.mascot:hover { transform: translateY(-4px); }
+.mascot.pop { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { 40% { transform: scale(1.09) rotate(-3deg); } 70% { transform: scale(.97) rotate(2deg); } }
+.mascot svg { display: block; width: 100%; height: auto; }
+.bubble {
+  position: absolute; right: 108px; bottom: 132px; width: 196px;
+  padding: 11px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--glass2); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); box-shadow: var(--shadow);
+  font-size: 12.5px; line-height: 1.6; color: var(--ink);
+  pointer-events: none; transition: opacity .35s ease, transform .35s ease;
+}
+.bubble.hide { opacity: 0; transform: translateY(8px); }
+.bubble::after {
+  content: ""; position: absolute; right: -7px; bottom: 10px; width: 12px; height: 12px;
+  background: var(--glass2); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  transform: rotate(-45deg);
+}
+.sparkle { position: fixed; z-index: 60; pointer-events: none; color: var(--pink); font-size: 15px; animation: floatUp .8s ease-out forwards; }
+@keyframes floatUp { to { transform: translateY(-42px) rotate(50deg) scale(.5); opacity: 0; } }
 
-  @media (max-width: 640px) {
-    .hero { padding: 48px 0 40px; }
-    .grid { grid-template-columns: 1fr; }
-    .stats { gap: 10px; }
-    .stat { min-width: 100px; padding: 12px 14px; }
-  }
+/* ============ 响应式 ============ */
+@media (max-width: 900px) {
+  .mascot { width: 104px; right: 8px; bottom: 6px; opacity: .9; }
+  .bubble { display: none; }
+}
+@media (max-width: 640px) {
+  .app { padding: 0 16px 56px; }
+  .topbar { padding-top: 18px; }
+  .brand-title { font-size: 17px; }
+  .brand-sub { font-size: 9px; letter-spacing: .4px; max-width: 128px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clock #clock-time { font-size: 15px; }
+  .clock #clock-date { font-size: 10px; white-space: nowrap; }
+  .hero { padding: 40px 0 4px; }
+  .hero h2 { letter-spacing: 3px; }
+  .type-line { font-size: 13px; margin-top: 20px; }
+  .search-box { margin-top: 22px; gap: 6px; padding: 6px 6px 6px 6px; }
+  .engine { padding: 9px 11px; font-size: 11.5px; }
+  #search { font-size: 13px; }
+  kbd, .go { display: none; }
+  .chips { gap: 7px; margin: 24px 0 26px; }
+  .chip { padding: 6px 13px; font-size: 11.5px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .link-card { padding: 11px 10px; gap: 9px; min-height: 68px; border-radius: 15px; }
+  .licon { width: 34px; height: 34px; border-radius: 11px; font-size: 12px; }
+  .lname { font-size: 12.5px; }
+  .ldesc { font-size: 10.2px; }
+  .mascot { width: 62px; opacity: .62; right: 4px; bottom: 4px; }
+  .group-head .en { display: none; }
+  footer { max-width: 292px; margin: 0 auto; line-height: 1.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
 </style>
 </head>
 <body>
 
-<button id="theme-btn" title="切换主题">🌙</button>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div id="sky"></div>
+<canvas id="petals"></canvas>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="avatar-ring"><img class="avatar" id="avatar" alt="avatar"></div>
-    <h1 id="name">Henzhi</h1>
-    <p class="tagline" id="tagline">AI 应用 · 效率工具 · 全栈开发</p>
-    <!-- TODO: 把下面的个人简介改成你自己的介绍 -->
-    <p class="bio" id="bio">喜欢把零散想法变成能用的工具。这里收录了我的公开项目与一些实践作品，欢迎交流。</p>
-    <div class="hero-links">
-      <a href="https://github.com/Henzhi" target="_blank" rel="noopener">
-        <svg height="15" width="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub
-      </a>
-      <!-- TODO: 可按需添加掘金 / 博客等链接 -->
-      <a href="mailto:mahh315@163.com">✉️ mahh315@163.com</a>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="brand-title">星屑导航</div>
+        <div class="brand-sub">HOSHIKUZU NAV · HENZHI NO OKINI</div>
+      </div>
     </div>
-    <div class="stats">
-      <div class="stat"><b id="stat-repos">–</b><span>公开项目</span></div>
-      <div class="stat"><b id="stat-stars">–</b><span>Star</span></div>
-      <div class="stat"><b id="stat-forks">–</b><span>Fork</span></div>
+    <div class="top-right">
+      <div class="clock">
+        <span id="clock-time">--:--:--</span>
+        <small id="clock-date">载入中…</small>
+      </div>
+      <button id="theme-btn" class="icon-btn" title="切换昼夜">☀</button>
     </div>
-  </div>
-</header>
+  </header>
 
-<section class="about">
-  <div class="wrap">
-    <div class="sec-head"><h2>关于我</h2></div>
-    <!-- TODO: 修改下面这段自我介绍 -->
-    <p class="lead">从想法到落地，我热衷于把 AI 能力与日常效率结合起来，做一些小而好用的工具。技术栈覆盖前端、后端与移动端，也会为不同场景快速构建原型。</p>
-    <div class="skills" id="skills"></div>
-  </div>
-</section>
+  <section class="hero">
+    <div class="greeting" id="greeting">欢迎回来～</div>
+    <h2>星屑导航</h2>
+    <div class="kana">ほしくず · 收藏常去的地方</div>
+    <div class="type-line"><span class="quote">「</span><span id="typewriter"></span><span class="caret">▌</span><span class="quote">」</span></div>
 
-<section class="projects">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>项目作品</h2>
-      <a class="more" href="https://github.com/Henzhi?tab=repositories" target="_blank" rel="noopener">查看全部 →</a>
+    <div class="search-box">
+      <button class="engine" id="engine-btn" title="点击切换搜索引擎">站内</button>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="搜索收藏，或回车用搜索引擎搜全网…">
+      <kbd>/</kbd>
+      <button class="go" id="go-btn">✦ 搜索</button>
     </div>
-    <div class="toolbar">
-      <input class="search" id="search" type="text" placeholder="搜索项目名称 / 描述 / 标签...">
-      <div class="chips" id="chips"></div>
-    </div>
-    <div class="notice" id="notice" style="display:none"></div>
-    <div class="grid" id="grid"></div>
-    <div class="status-msg" id="loading">正在从 GitHub 拉取项目…</div>
-    <div class="status-msg" id="empty" style="display:none">没有匹配的项目。</div>
-    <div class="error-box" id="error" style="display:none"></div>
-  </div>
-</section>
+    <div class="hint" id="hint">输入关键词即时筛选 · 按 / 快速聚焦 · 回车打开首个匹配</div>
+  </section>
 
-<footer>
-  <div class="foot-links">
-    <a href="https://github.com/Henzhi" target="_blank" rel="noopener">GitHub</a>
-    <a href="mailto:mahh315@163.com">mahh315@163.com</a>
-  </div>
-  <span>© <span id="year"></span> Henzhi · Powered by GitHub Pages</span>
-</footer>
+  <nav class="chips" id="chips"></nav>
+  <main id="groups"></main>
+  <div class="empty" id="empty" hidden><span class="big">🌸</span>没有找到匹配的收藏，换个关键词试试？</div>
+
+  <footer>
+    <span>© <span id="year"></span> Henzhi · 星屑导航</span>
+    &nbsp;·&nbsp; <a href="https://github.com/Henzhi" target="_blank" rel="noopener">GitHub</a>
+    &nbsp;·&nbsp; <a href="./portfolio.html">旧版作品集</a>
+    &nbsp;·&nbsp; 樱花会落，收藏还在
+  </footer>
+</div>
+
+<div class="mascot" id="mascot" title="点我一下">
+  <div class="bubble" id="bubble">欢迎回来！今天想逛哪里？</div>
+  <svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="看板娘">
+    <defs>
+      <linearGradient id="m_hair" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6a4bb5"/><stop offset="1" stop-color="#3a2a72"/>
+      </linearGradient>
+      <linearGradient id="m_skin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff1e8"/><stop offset="1" stop-color="#ffd9d0"/>
+      </linearGradient>
+      <linearGradient id="m_uniform" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5f6fc4"/><stop offset="1" stop-color="#3b3f86"/>
+      </linearGradient>
+      <linearGradient id="m_bow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff9ecb"/><stop offset="1" stop-color="#f263a6"/>
+      </linearGradient>
+    </defs>
+    <!-- 后发与双马尾 -->
+    <ellipse cx="90" cy="96" rx="57" ry="62" fill="url(#m_hair)"/>
+    <g transform="rotate(-11 30 118)"><ellipse cx="30" cy="118" rx="19" ry="42" fill="url(#m_hair)"/></g>
+    <g transform="rotate(11 150 118)"><ellipse cx="150" cy="118" rx="19" ry="42" fill="url(#m_hair)"/></g>
+    <!-- 身体 / 制服 -->
+    <path d="M42 216 Q44 162 90 158 Q136 162 138 216 Z" fill="url(#m_uniform)"/>
+    <path d="M68 160 L90 184 L112 160 L106 155 L90 170 L74 155 Z" fill="#fff" opacity=".92"/>
+    <path d="M90 170 L81 180 L90 188 L99 180 Z" fill="url(#m_bow)"/>
+    <!-- 脸 -->
+    <ellipse cx="90" cy="93" rx="40" ry="43" fill="url(#m_skin)"/>
+    <!-- 腮红 -->
+    <ellipse cx="63" cy="111" rx="9" ry="5" fill="#ff9ec4" opacity=".5"/>
+    <ellipse cx="117" cy="111" rx="9" ry="5" fill="#ff9ec4" opacity=".5"/>
+    <!-- 眼睛 -->
+    <ellipse cx="75" cy="98" rx="8.5" ry="11.5" fill="#33254d"/>
+    <ellipse cx="105" cy="98" rx="8.5" ry="11.5" fill="#33254d"/>
+    <ellipse cx="77" cy="102" rx="4" ry="5" fill="#8d6bff"/>
+    <ellipse cx="107" cy="102" rx="4" ry="5" fill="#8d6bff"/>
+    <circle cx="72" cy="93" r="3.1" fill="#fff"/>
+    <circle cx="102" cy="93" r="3.1" fill="#fff"/>
+    <circle cx="79" cy="106" r="1.4" fill="#fff" opacity=".8"/>
+    <circle cx="109" cy="106" r="1.4" fill="#fff" opacity=".8"/>
+    <path d="M66 88 Q75 84 83 88" stroke="#3a2a72" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M97 88 Q105 84 114 88" stroke="#3a2a72" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- 嘴 -->
+    <path d="M86 117 Q90 122 94 117" stroke="#d2749b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- 刘海 -->
+    <path d="M50 84 Q47 44 90 41 Q133 44 130 84 Q121 65 110 68 Q100 55 90 71 Q78 56 68 71 Q57 70 50 84 Z" fill="url(#m_hair)"/>
+    <path d="M57 71 Q70 51 92 49" stroke="rgba(255,255,255,.24)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- 呆毛 -->
+    <path d="M88 41 Q92 23 106 26 Q100 30 96 40" stroke="#6a4bb5" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- 蝴蝶结 -->
+    <g transform="translate(126 52) rotate(14)">
+      <path d="M0 0 L-19 -11 L-19 12 Z" fill="url(#m_bow)"/>
+      <path d="M0 0 L19 -11 L19 12 Z" fill="url(#m_bow)"/>
+      <circle cx="0" cy="0" r="5" fill="#fff1f7"/>
+      <path d="M-4 7 L-9 19 L0 14 Z" fill="#f263a6"/>
+      <path d="M4 7 L9 19 L0 14 Z" fill="#f263a6"/>
+    </g>
+    <!-- 身边的小星星 -->
+    <path d="M26 52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#ffe6a1" opacity=".9"/>
+    <path d="M156 74 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="#c9b6ff" opacity=".9"/>
+  </svg>
+</div>
 
 <script>
-const USERNAME = 'Henzhi';
-const GITHUB_URL = 'https://github.com/' + USERNAME;
-
-// 语言 -> 颜色 与 图标
-const LANG_STYLE = {
-  Python: { c: '#3572A5', i: '🐍' }, Java: { c: '#b07219', i: '☕' }, Kotlin: { c: '#A97BFF', i: '🛠️' },
-  'TypeScript': { c: '#3178c6', i: '🟦' }, JavaScript: { c: '#f1e05a', i: '🟨' }, HTML: { c: '#e34c26', i: '🌐' },
-  CSS: { c: '#663399', i: '🎨' }, Go: { c: '#00ADD8', i: '🐹' }, Rust: { c: '#dea584', i: '🦀' },
-  'C++': { c: '#f34b7d', i: '⚙️' }, 'C#': { c: '#178600', i: '🔷' }, Swift: { c: '#F05138', i: '🕊️' },
-  PHP: { c: '#4F5D95', i: '🐘' }, Shell: { c: '#89e051', i: '🐚' }, Vue: { c: '#41b883', i: '💚' },
-  Dart: { c: '#00B4AB', i: '🎯' }, Jupyter: { c: '#DA5B0B', i: '📓' }
-};
-const FALLBACK = { c: '#8b949e', i: '📦' };
-const lstyle = l => LANG_STYLE[l] || FALLBACK;
-
-const state = { repos: [], lang: '全部', readme: {} };
-
-/* ===== 内置兜底数据（API 不可用时的保底展示） =====
-   说明：这是最近一次同步的项目快照，API 恢复后会自动用实时数据覆盖。
-   无官方描述的仓库，此处描述按名称推断，可在对应 GitHub 仓库补充 README 后自动更新。 */
-const FALLBACK_REPOS = [
-  { name: 'select-ask-ai', description: '划词问AI —— 选中文字一键询问 DeepSeek（浏览器油猴脚本 + 桌面端工具）', language: 'Python', stargazers_count: 1, forks_count: 0, pushed_at: '2026-08-07T09:13:24Z', html_url: 'https://github.com/Henzhi/select-ask-ai', topics: [] },
-  { name: 'Law-RAG-Agent', description: '基于 RAG 的法律问答智能体', language: 'Python', stargazers_count: 0, forks_count: 0, pushed_at: '2026-08-07T03:55:18Z', html_url: 'https://github.com/Henzhi/Law-RAG-Agent', topics: [] },
-  { name: 'LexAgent', description: '法律智能体，面向法律场景的对话助手。', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-06T11:59:42Z', html_url: 'https://github.com/Henzhi/LexAgent', topics: [] },
-  { name: 'AdminPanel', description: '北京化工大学实验课程项目 —— 简易版后台管理子系统开发', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T02:50:24Z', html_url: 'https://github.com/Henzhi/AdminPanel', topics: [] },
-  { name: 'StarTrace', description: '星迹追踪工具', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-04T11:34:24Z', html_url: 'https://github.com/Henzhi/StarTrace', topics: [] },
-  { name: 'RelicAdmin', description: '后台管理系统', language: 'Java', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-23T02:23:40Z', html_url: 'https://github.com/Henzhi/RelicAdmin', topics: [] },
-  { name: 'voice-draw', description: '语音驱动绘画的小工具', language: 'TypeScript', stargazers_count: 0, forks_count: 0, pushed_at: '2026-06-14T14:29:24Z', html_url: 'https://github.com/Henzhi/voice-draw', topics: [] },
-  { name: 'IdeaForge', description: 'Turn your scattered thoughts into a story.', language: 'Kotlin', stargazers_count: 0, forks_count: 0, pushed_at: '2026-07-02T13:00:05Z', html_url: 'https://github.com/Henzhi/IdeaForge', topics: [] }
+/* =========================================================
+   配置区：想增删链接，只改下面的 NAV 即可
+   字段： n 名称 / d 描述 / u 网址 / i 图标文字 / c 图标渐变色 / k 搜索关键词
+   ========================================================= */
+const NAV = [
+  {
+    name: "我的项目", en: "MY PROJECTS", icon: "✦",
+    links: [
+      { n: "select-ask-ai", d: "划词问 AI · 油猴脚本 + 桌面端", u: "https://github.com/Henzhi/select-ask-ai", i: "SA", c: "#ff8ac4,#a98bff", k: "划词 deepseek 桌面 工具 python" },
+      { n: "Law-RAG-Agent", d: "法律 RAG 智能问答系统", u: "https://github.com/Henzhi/Law-RAG-Agent", i: "LA", c: "#7fe3ff,#5b7cf0", k: "法律 rag 检索 知识库" },
+      { n: "LexAgent", d: "法律智能体 · LangGraph 编排", u: "https://github.com/Henzhi/LexAgent", i: "LX", c: "#a98bff,#f263a6", k: "agent 智能体 langgraph 法律" },
+      { n: "RelicAdmin", d: "文物管理系统后台", u: "https://github.com/Henzhi/RelicAdmin", i: "RA", c: "#ffb36b,#f2636b", k: "springboot vue 后台 java" },
+      { n: "AdminPanel", d: "简易后台管理子系统", u: "https://github.com/Henzhi/AdminPanel", i: "AP", c: "#6fd6a8,#2f9fd6", k: "java 后台 课程项目" },
+      { n: "StarTrace", d: "星迹追踪小工具", u: "https://github.com/Henzhi/StarTrace", i: "ST", c: "#8ea8ff,#a98bff", k: "kotlin 星迹 工具" },
+      { n: "voice-draw", d: "语音驱动绘画", u: "https://github.com/Henzhi/voice-draw", i: "VD", c: "#ff9ec4,#ffb36b", k: "语音 绘画 typescript" },
+      { n: "IdeaForge", d: "把零散想法写成一个故事", u: "https://github.com/Henzhi/IdeaForge", i: "IF", c: "#c79bff,#7fe3ff", k: "创意 写作 kotlin" }
+    ]
+  },
+  {
+    name: "我的博客", en: "MY BLOG", icon: "✎",
+    links: [
+      { n: "博客首页", d: "记录学习与折腾的日常", u: "https://henzhi.github.io/blog/", i: "博", c: "#ff8ac4,#a98bff", k: "blog 博客 文章 随笔" }
+    ]
+  },
+  {
+    name: "小游戏", en: "MINI GAMES", icon: "🎮",
+    links: [
+      { n: "小游戏合集", d: "独立仓库托管的小游戏入口", u: "https://henzhi.github.io/games/", i: "GM", c: "#a98bff,#7fe3ff", k: "游戏 game 摸鱼 休闲" },
+      { n: "躲避方块", d: "考验反应的小游戏", u: "https://henzhi.github.io/games/dodge.html", i: "闪", c: "#f2636b,#ffb36b", k: "dodge 躲避 反应 游戏" }
+    ]
+  },
+  {
+    name: "AI & 大模型", en: "AI & LLM", icon: "✧",
+    links: [
+      { n: "DeepSeek", d: "深度求索 · 对话与 API", u: "https://chat.deepseek.com/", i: "DS", c: "#5b8cff,#7fe3ff", k: "大模型 对话 api" },
+      { n: "通义千问", d: "阿里云大模型对话", u: "https://www.qianwen.com/", i: "千", c: "#a98bff,#6f7cf0", k: "qwen 多模态 大模型" },
+      { n: "Kimi", d: "长文本智能助手", u: "https://www.kimi.com/", i: "K", c: "#2f3a66,#5b7cf0", k: "长文本 助手 阅读" },
+      { n: "豆包", d: "字节跳动 AI 助手", u: "https://www.doubao.com/", i: "豆", c: "#7fe3ff,#5b8cff", k: "ai 助手 对话" },
+      { n: "Ollama", d: "本地跑大模型", u: "https://ollama.com/library", i: "OL", c: "#6fd6a8,#2f9fd6", k: "本地 llm 模型库 embedding" },
+      { n: "Hugging Face", d: "模型 / 数据集社区", u: "https://huggingface.co/", i: "HF", c: "#ffb36b,#ff8ac4", k: "模型 数据集 transformer" },
+      { n: "LangGraph 文档", d: "Agent 编排框架文档", u: "https://langchain-ai.github.io/langgraph/", i: "LG", c: "#a98bff,#5b8cff", k: "langgraph agent 图 编排 文档" },
+      { n: "LangChain 文档", d: "LLM 应用开发文档", u: "https://python.langchain.com/", i: "LC", c: "#6fd6a8,#5b8cff", k: "langchain rag 文档" }
+    ]
+  },
+  {
+    name: "开发 & 工具", en: "DEV TOOLS", icon: "⌘",
+    links: [
+      { n: "GitHub", d: "代码仓库与协作", u: "https://github.com/", i: "GH", c: "#57607a,#24283b", k: "代码 仓库 git" },
+      { n: "MDN Web Docs", d: "前端权威文档", u: "https://developer.mozilla.org/zh-CN/", i: "MD", c: "#ff8ac4,#f2636b", k: "前端 html css js 文档" },
+      { n: "Stack Overflow", d: "报错就去翻一翻", u: "https://stackoverflow.com/", i: "SO", c: "#ffb36b,#f2636b", k: "问答 报错 编程" },
+      { n: "npm", d: "前端包仓库", u: "https://www.npmjs.com/", i: "npm", c: "#f2636b,#ff8ac4", k: "包管理 node 前端" },
+      { n: "Docker Hub", d: "容器镜像仓库", u: "https://hub.docker.com/", i: "DK", c: "#5b8cff,#7fe3ff", k: "docker 镜像 容器" },
+      { n: "vscode.dev", d: "浏览器里写代码", u: "https://vscode.dev/", i: "VS", c: "#2f9fd6,#5b8cff", k: "编辑器 在线 ide" },
+      { n: "LeetCode", d: "算法练习", u: "https://leetcode.cn/", i: "LC", c: "#ffb36b,#ffd36b", k: "算法 刷题 面试" },
+      { n: "Regex101", d: "正则表达式调试", u: "https://regex101.com/", i: ".*", c: "#6fd6a8,#2f9fd6", k: "正则 regex 调试" }
+    ]
+  },
+  {
+    name: "文档 & 学习", en: "DOCS & LEARN", icon: "❖",
+    links: [
+      { n: "Python 文档", d: "官方中文文档", u: "https://docs.python.org/zh-cn/3/", i: "Py", c: "#5b8cff,#ffd36b", k: "python 文档 标准库" },
+      { n: "Vue 文档", d: "渐进式前端框架", u: "https://cn.vuejs.org/", i: "V", c: "#6fd6a8,#2f9fd6", k: "vue 前端 框架 文档" },
+      { n: "FastAPI 文档", d: "Python Web 框架", u: "https://fastapi.tiangolo.com/zh/", i: "FA", c: "#6fd6a8,#a98bff", k: "fastapi python 后端 文档" },
+      { n: "Spring Boot", d: "Java 应用框架", u: "https://spring.io/projects/spring-boot", i: "SB", c: "#6fd6a8,#5b8cff", k: "java spring 后端 文档" },
+      { n: "菜鸟教程", d: "随手查语法", u: "https://www.runoob.com/", i: "菜", c: "#6fd6a8,#ffb36b", k: "教程 语法 入门" },
+      { n: "arXiv", d: "论文预印本", u: "https://arxiv.org/", i: "ax", c: "#f2636b,#ff8ac4", k: "论文 科研 rag agent" }
+    ]
+  },
+  {
+    name: "二次元 & 摸鱼", en: "ANIME & CHILL", icon: "❀",
+    links: [
+      { n: "哔哩哔哩", d: "视频与番剧", u: "https://www.bilibili.com/", i: "B", c: "#7fe3ff,#ff8ac4", k: "b站 视频 番剧 动画" },
+      { n: "Bangumi", d: "番组计划 · 记录看过的番", u: "https://bgm.tv/", i: "番", c: "#ff8ac4,#f263a6", k: "bangumi 番剧 评分 动画" },
+      { n: "萌娘百科", d: "万物皆可萌化", u: "https://zh.moegirl.org.cn/", i: "萌", c: "#a98bff,#ff8ac4", k: "百科 二次元 词条" },
+      { n: "AniList", d: "动画 / 漫画追踪", u: "https://anilist.co/", i: "AL", c: "#5b8cff,#a98bff", k: "anime 动画 漫画 追踪" },
+      { n: "Pixiv", d: "插画社区", u: "https://www.pixiv.net/", i: "Px", c: "#5b8cff,#7fe3ff", k: "插画 画师 图" },
+      { n: "网易云音乐", d: "听点什么吧", u: "https://music.163.com/", i: "♪", c: "#f2636b,#ff8ac4", k: "音乐 歌单 放松" }
+    ]
+  },
+  {
+    name: "常用入口", en: "EVERYDAY", icon: "◇",
+    links: [
+      { n: "Bing 搜索", d: "换个引擎找答案", u: "https://www.bing.com/", i: "Bi", c: "#2f9fd6,#7fe3ff", k: "搜索 必应" },
+      { n: "百度", d: "中文搜索", u: "https://www.baidu.com/", i: "百", c: "#5b8cff,#f2636b", k: "搜索 中文" },
+      { n: "腾讯文档", d: "在线协作文档", u: "https://docs.qq.com/", i: "TX", c: "#2f9fd6,#5b8cff", k: "文档 协作 表格" },
+      { n: "GitHub Pages", d: "本站托管服务", u: "https://pages.github.com/", i: "GP", c: "#57607a,#a98bff", k: "部署 静态站点" }
+    ]
+  }
 ];
 
-/* ===== localStorage 缓存工具 =====
-   repos 缓存 10 分钟（减少匿名 API 消耗，避免触发 60 次/小时限制）
-   readme 摘要永久缓存；user 信息缓存 1 天 */
-const CACHE = { repos: 'wb_repos', readme: 'wb_readme', user: 'wb_user' };
-const TTL = { repos: 10 * 60 * 1000, user: 24 * 60 * 60 * 1000 };
-function cacheGet(key) {
-  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+const QUOTES = [
+  "今天也要把想做的事，一点点做出来呀。",
+  "代码会跑起来的，樱花也会落下来的。",
+  "不必着急，星星也是慢慢亮起来的。",
+  "欢迎回来，这里收着你常去的地方。",
+  "把喜欢的东西放在手边，就是最好的导航。",
+  "愿每一次点击，都通向一点点新发现。",
+  "累了就看看窗外，再回来继续。",
+  "世界很大，先从这一页开始吧。",
+  "闪闪发光的，不只是屏幕，还有你。",
+  "收藏夹里的风景，今天也想去看吗？"
+];
+const MASCOT_LINES = [
+  "点我可以换一句话哦～",
+  "樱花又落了一片呢 ✿",
+  "按 / 可以快速搜索！",
+  "别熬夜太久，代码明早还在。",
+  "链接都在配置区，随手就能改～",
+  "昼夜模式在右上角，试试看？",
+  "今天也辛苦啦，摸会儿鱼吧。"
+];
+const ENGINES = [
+  { name: "站内", url: "" },
+  { name: "Bing", url: "https://www.bing.com/search?q=" },
+  { name: "百度", url: "https://www.baidu.com/s?wd=" },
+  { name: "Google", url: "https://www.google.com/search?q=" },
+  { name: "GitHub", url: "https://github.com/search?q=" }
+];
+
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const state = { cat: "全部", eng: 0, matches: [] };
+
+/* ===== 昼夜主题 ===== */
+const themeBtn = $("theme-btn");
+const savedTheme = localStorage.getItem("hz-nav-theme");
+if (savedTheme === "day" || savedTheme === "night") document.documentElement.dataset.theme = savedTheme;
+function syncThemeBtn() {
+  const isNight = document.documentElement.dataset.theme !== "day";
+  themeBtn.textContent = isNight ? "☀" : "☾";
+  themeBtn.title = isNight ? "切换到白天" : "切换到夜晚";
 }
-function cacheSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+syncThemeBtn();
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "day" ? "night" : "day";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("hz-nav-theme", next);
+  syncThemeBtn();
+});
 
-function showNotice(msg) {
-  const el = document.getElementById('notice');
-  if (!el) return;
-  if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
-  el.textContent = msg;
-  el.style.display = 'block';
+/* ===== 时钟与问候 ===== */
+const WEEK = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+function tick() {
+  const d = new Date();
+  const p = v => String(v).padStart(2, "0");
+  $("clock-time").textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  $("clock-date").textContent = d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate()) + "  " + WEEK[d.getDay()];
+  const h = d.getHours();
+  $("greeting").textContent = h < 5 ? "夜深了，别熬太久～" : h < 11 ? "早上好，今天也闪闪发光 ✦" :
+    h < 14 ? "中午好，记得吃饭呀" : h < 18 ? "下午好，来逛逛吧" : "晚上好，欢迎回来～";
 }
+tick();
+setInterval(tick, 1000);
+$("year").textContent = new Date().getFullYear();
 
-/* ===== 主题切换 ===== */
-const themeBtn = document.getElementById('theme-btn');
-const saved = localStorage.getItem('theme');
-if (saved) document.documentElement.dataset.theme = saved;
-else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
-const applyBtn = () => {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  themeBtn.textContent = dark ? '☀️' : '🌙';
-};
-applyBtn();
-themeBtn.onclick = () => {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
-  localStorage.setItem('theme', dark ? 'light' : 'dark');
-  applyBtn();
-};
-
-/* ===== 加载仓库（缓存优先，减少 API 消耗） ===== */
-function applyRepos(repos) {
-  state.repos = repos;
-  document.getElementById('stat-repos').textContent = repos.length;
-  document.getElementById('stat-stars').textContent = repos.reduce((s, r) => s + r.stargazers_count, 0);
-  document.getElementById('stat-forks').textContent = repos.reduce((s, r) => s + r.forks_count, 0);
-  buildChips(repos);
-  render();
-  buildSkills(repos);
-  loadReadmes(repos);
-}
-
-async function load() {
-  const error = document.getElementById('error');
-
-  // 1. 新鲜缓存直接展示，不再请求网络
-  const cached = cacheGet(CACHE.repos);
-  if (cached && Date.now() - cached.t < TTL.repos) {
-    showNotice('');
-    applyRepos(cached.data);
-    return;
-  }
-
-  // 2. 无缓存/过期：先用兜底数据顶着，同时请求网络更新
-  const stale = cached ? cached.data : FALLBACK_REPOS;
-  applyRepos(stale);
-  showNotice(cached ? '正在刷新数据…' : '正在从 GitHub 拉取项目…');
-
-  try {
-    const res = await fetch(`https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=100`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    let repos = await res.json();
-    repos = repos
-      .filter(r => !r.fork)
-      .filter(r => r.name.toLowerCase() !== `${USERNAME.toLowerCase()}.github.io`);
-    cacheSet(CACHE.repos, { t: Date.now(), data: repos });
-    showNotice('');
-    applyRepos(repos);
-  } catch (e) {
-    error.style.display = 'none';
-    showNotice(cached
-      ? 'GitHub API 暂时不可用，当前显示缓存数据，稍后刷新自动恢复。'
-      : 'GitHub API 暂时不可用（可能达到每小时访问限额），当前显示内置数据。');
-  }
-}
-
-function buildChips(repos) {
-  const langs = ['全部', ...new Set(repos.map(r => r.language).filter(Boolean))];
-  const chips = document.getElementById('chips');
-  chips.innerHTML = '';
-  langs.forEach(lang => {
-    const el = document.createElement('button');
-    el.className = 'chip' + (lang === state.lang ? ' active' : '');
-    el.textContent = lang;
-    el.onclick = () => {
-      state.lang = lang;
-      chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === el));
-      render();
-    };
-    chips.appendChild(el);
-  });
-}
-
-function buildSkills(repos) {
-  const langs = [...new Set(repos.map(r => r.language).filter(Boolean))];
-  // 领域标签（静态）+ 语言标签（动态）
-  const domains = ['AI 应用', '效率工具', '全栈开发', '原型设计'];
-  const el = document.getElementById('skills');
-  el.innerHTML = domains.map((d, i) => `<span class="skill hot">${d}</span>`).join('')
-    + langs.map(l => `<span class="skill">${l}</span>`).join('');
-}
-
-/* ===== 渲染卡片 ===== */
-function render() {
-  const kw = document.getElementById('search').value.trim().toLowerCase();
-  const list = state.repos.filter(r => {
-    const okLang = state.lang === '全部' || r.language === state.lang;
-    const text = (r.name + ' ' + (r.description || '') + ' ' + (r.language || '') + ' ' + (r.topics || []).join(' ')).toLowerCase();
-    return okLang && (!kw || text.includes(kw));
-  });
-
-  const grid = document.getElementById('grid');
-  const empty = document.getElementById('empty');
-  const loading = document.getElementById('loading');
-  loading.style.display = 'none';
-  if (!list.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
-  empty.style.display = 'none';
-
-  grid.innerHTML = list.map(r => {
-    const st = lstyle(r.language);
-    const updated = new Date(r.pushed_at || r.updated_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'short' });
-    const topics = (r.topics || []).slice(0, 3).map(t => `<span class="topic">${t}</span>`).join('');
-    const descId = 'd_' + r.name;
-    const cachedDesc = state.readme[r.name] || (cacheGet(CACHE.readme) || {})[r.name];
-    const hasDesc = !!(r.description || '').trim();
-    const desc = hasDesc ? r.description : (cachedDesc || `<span id="${descId}" class="desc-ph">加载摘要…</span>`);
-    return `
-      <article class="card" data-name="${r.name}">
-        <div class="card-top">
-          <span class="card-logo" style="background:linear-gradient(135deg, ${st.c}, ${st.c}cc)">${st.i}</span>
-          <h3><a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a></h3>
-          <span class="star">★ ${r.stargazers_count}</span>
-        </div>
-        <p class="desc" id="${descId}">${desc}</p>
-        ${topics ? `<div class="topics">${topics}</div>` : ''}
-        <div class="card-meta">
-          ${r.language ? `<span class="lang"><span class="dot" style="background:${st.c}"></span>${r.language}</span>` : ''}
-          <span title="Fork">⑂ ${r.forks_count}</span>
-          <span class="updated">${updated}</span>
-        </div>
-      </article>`;
-  }).join('');
-}
-
-/* ===== 补充 README 摘要（无描述仓库，结果缓存到本地） ===== */
-async function loadReadmes(repos) {
-  const readmeCache = cacheGet(CACHE.readme) || {};
-  const need = repos.filter(r => !(r.description || '').trim() && !readmeCache[r.name] && !state.readme[r.name]);
-  for (const r of need) {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${USERNAME}/${r.name}/readme`, { headers: { Accept: 'application/vnd.github.raw+json' } });
-      if (!res.ok) throw new Error('no readme');
-      const md = await res.text();
-      const summary = summarize(md) || '暂无描述';
-      state.readme[r.name] = summary;
-      readmeCache[r.name] = summary;
-      const el = document.getElementById('d_' + r.name);
-      if (el) el.textContent = summary;
-    } catch (e) {
-      readmeCache[r.name] = '暂无描述';
-      const el = document.getElementById('d_' + r.name);
-      if (el) el.textContent = '暂无描述';
+/* ===== 打字机语录 ===== */
+(function typewriter() {
+  const el = $("typewriter");
+  let qi = 0, ci = 0, del = false;
+  el.textContent = QUOTES[0];
+  if (reduce) return;
+  qi = 1;
+  function step() {
+    const q = QUOTES[qi];
+    if (!del) {
+      ci++;
+      el.textContent = q.slice(0, ci);
+      if (ci >= q.length) { del = true; return setTimeout(step, 2800); }
+    } else {
+      ci--;
+      el.textContent = q.slice(0, ci);
+      if (ci <= 0) { del = false; qi = (qi + 1) % QUOTES.length; return setTimeout(step, 380); }
     }
+    setTimeout(step, del ? 42 : 88);
   }
-  cacheSet(CACHE.readme, readmeCache);
-}
-
-function summarize(md) {
-  // 跳过标题行 / 图片行 / 空行，取第一个像样的段落
-  const lines = md.split('\n');
-  for (const raw of lines) {
-    const line = raw.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trim();
-    if (!line || line.startsWith('#') || line.startsWith('```') || line.startsWith('|')) continue;
-    const clean = line
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[`*_>~]/g, '')
-      .replace(/^[-+•]?\s*/, '')
-      .trim();
-    if (clean.length > 8) return clean.slice(0, 90) + (clean.length > 90 ? '…' : '');
-  }
-  return '';
-}
-
-document.getElementById('search').addEventListener('input', render);
-document.getElementById('year').textContent = new Date().getFullYear();
-
-// 头像 & 简介（缓存 1 天，避免消耗 API 限额）
-(function loadUser() {
-  const cached = cacheGet(CACHE.user);
-  if (cached) {
-    if (cached.avatar_url) document.getElementById('avatar').src = cached.avatar_url;
-    if (cached.bio) document.getElementById('bio').textContent = cached.bio;
-    return;
-  }
-  fetch(`https://api.github.com/users/${USERNAME}`)
-    .then(r => r.json())
-    .then(u => {
-      if (u.avatar_url) document.getElementById('avatar').src = u.avatar_url;
-      if (u.bio) document.getElementById('bio').textContent = u.bio;
-      cacheSet(CACHE.user, { avatar_url: u.avatar_url, bio: u.bio });
-    })
-    .catch(() => { document.getElementById('avatar').src = GITHUB_URL + '.png'; });
+  setTimeout(step, 2600);
 })();
 
-load();
+/* ===== 分类 + 卡片渲染 ===== */
+function linkText(l) {
+  return (l.n + " " + (l.d || "") + " " + (l.i || "") + " " + (l.k || "") + " " + l.u).toLowerCase();
+}
+// 命中位置决定排序：名称 > 描述 > 关键词 > 网址，搜「vue」时 Vue 文档排在含 vue 标签的项目前面
+function matchScore(l, kw) {
+  if (!kw) return 0;
+  if (l.n.toLowerCase().includes(kw)) return 0;
+  if ((l.d || "").toLowerCase().includes(kw)) return 1;
+  if ((l.k || "").toLowerCase().includes(kw)) return 2;
+  if (l.u.toLowerCase().includes(kw)) return 3;
+  return 4;
+}
+function buildChips() {
+  const host = $("chips");
+  const cats = ["全部"].concat(NAV.map(g => g.name));
+  host.innerHTML = cats.map((c, idx) =>
+    '<button class="chip' + (idx === 0 ? " active" : "") + '" data-cat="' + c + '">' + c + "</button>"
+  ).join("");
+  host.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.cat = btn.dataset.cat;
+      host.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+      refresh();
+    });
+  });
+}
+function renderGroups(kw) {
+  const host = $("groups");
+  let total = 0;
+  const html = NAV.filter(g => state.cat === "全部" || state.cat === g.name).map(g => {
+    const links = g.links.filter(l => !kw || linkText(l).includes(kw))
+      .sort((a, b) => matchScore(a, kw) - matchScore(b, kw));
+    if (!links.length) return "";
+    total += links.length;
+    const cards = links.map(l =>
+      '<a class="link-card" href="' + l.u + '" target="_blank" rel="noopener">' +
+        '<span class="licon" style="background:linear-gradient(135deg,' + l.c + ')">' + l.i + "</span>" +
+        '<span class="lbody"><span class="lname">' + l.n + '</span><span class="ldesc">' + l.d + "</span></span>" +
+        '<span class="larrow">↗</span>' +
+      "</a>"
+    ).join("");
+    return '<section class="group">' +
+      '<div class="group-head"><span class="gi">' + g.icon + "</span><h3>" + g.name + "</h3>" +
+      '<span class="en">' + g.en + '</span><span class="rule"></span></div>' +
+      '<div class="grid">' + cards + "</div></section>";
+  }).join("");
+  host.innerHTML = html;
+  $("empty").hidden = total > 0;
+  return total;
+}
+function refresh() {
+  const kw = $("search").value.trim().toLowerCase();
+  state.matches = [];
+  NAV.forEach(g => {
+    if (state.cat !== "全部" && state.cat !== g.name) return;
+    g.links.forEach(l => { if (!kw || linkText(l).includes(kw)) state.matches.push(l); });
+  });
+  state.matches.sort((a, b) => matchScore(a, kw) - matchScore(b, kw));
+  const total = renderGroups(kw);
+  const hint = $("hint");
+  hint.classList.remove("warn");
+  if (!kw) {
+    hint.textContent = "输入关键词即时筛选 · 按 / 快速聚焦 · 回车打开首个匹配";
+  } else if (ENGINES[state.eng].url) {
+    hint.textContent = "共 " + total + " 个匹配 · 回车用「" + ENGINES[state.eng].name + "」搜索全网";
+  } else if (!total) {
+    hint.textContent = "站内没有匹配，切换搜索引擎或换个词试试";
+    hint.classList.add("warn");
+  } else {
+    hint.textContent = "共 " + total + " 个匹配 · 回车打开「" + state.matches[0].n + "」";
+  }
+}
+
+/* ===== 搜索 ===== */
+const search = $("search");
+const engineBtn = $("engine-btn");
+// 站内模式回车打开首个匹配；其他引擎回车直接搜全网
+function onEnter() {
+  const kw = search.value.trim();
+  if (!kw) { search.focus(); return; }
+  if (!ENGINES[state.eng].url) {
+    if (state.matches.length) window.open(state.matches[0].u, "_blank", "noopener");
+    else { $("hint").textContent = "站内没有匹配，点击左侧按钮切换搜索引擎"; $("hint").classList.add("warn"); }
+  } else {
+    window.open(ENGINES[state.eng].url + encodeURIComponent(kw), "_blank", "noopener");
+  }
+}
+search.addEventListener("input", refresh);
+search.addEventListener("keydown", e => { if (e.key === "Enter") onEnter(); });
+$("go-btn").addEventListener("click", onEnter);
+engineBtn.addEventListener("click", () => {
+  state.eng = (state.eng + 1) % ENGINES.length;
+  engineBtn.textContent = ENGINES[state.eng].name;
+  refresh();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+  if (e.key === "Escape" && document.activeElement === search) { search.value = ""; refresh(); search.blur(); }
+});
+buildChips();
+refresh();
+
+/* ===== 看板娘 ===== */
+const mascot = $("mascot");
+const bubble = $("bubble");
+let mi = 0, bubbleTimer;
+// 气泡几秒后自动淡出，避免长期盖住右下角的卡片；点看板娘会再弹出来
+function showBubble(text, ms) {
+  bubble.textContent = text;
+  bubble.classList.remove("hide");
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.add("hide"), ms);
+}
+showBubble("欢迎回来！今天想逛哪里？", 5200);
+mascot.addEventListener("click", () => {
+  showBubble(MASCOT_LINES[mi % MASCOT_LINES.length], 4200);
+  mi++;
+  mascot.classList.remove("pop");
+  void mascot.offsetWidth;
+  mascot.classList.add("pop");
+});
+
+/* ===== 星点与点击小特效 ===== */
+(function sky() {
+  const host = $("sky");
+  let html = "";
+  for (let i = 0; i < 48; i++) {
+    const x = Math.random() * 100, y = Math.random() * 92;
+    const s = (1.4 + Math.random() * 3.2).toFixed(1);
+    const d = (2 + Math.random() * 3.5).toFixed(1);
+    html += '<b class="' + (i % 7 === 0 ? "big" : "") + '" style="left:' + x.toFixed(2) + "%;top:" + y.toFixed(2) +
+      "%;animation-duration:" + d + "s;animation-delay:-" + (Math.random() * 4).toFixed(1) + "s\"></b>";
+  }
+  host.innerHTML = html;
+})();
+document.addEventListener("pointerdown", e => {
+  if (reduce) return;
+  const s = document.createElement("span");
+  s.className = "sparkle";
+  s.textContent = Math.random() > .5 ? "✦" : "✿";
+  s.style.left = (e.clientX - 8) + "px";
+  s.style.top = (e.clientY - 10) + "px";
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 820);
+});
+
+/* ===== 樱花飘落（Canvas，零依赖） ===== */
+(function petals() {
+  const cv = $("petals"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, list = [], t = 0;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = W < 640 ? 14 : 30;
+    list = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H - H,
+      s: 4 + Math.random() * 6, vy: .35 + Math.random() * .75,
+      vx: .25 + Math.random() * .5, a: Math.random() * Math.PI * 2,
+      va: (Math.random() - .5) * .02, ph: Math.random() * Math.PI * 2,
+      c: Math.random() > .45 ? "rgba(255,160,202,.72)" : "rgba(255,226,240,.78)"
+    }));
+    // 用户开启了「减少动态效果」时，只画一帧静态樱花，不启动动画循环
+    if (reduce) list.forEach(p => { p.y = Math.random() * H; draw(p); });
+  }
+  function draw(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.a);
+    ctx.fillStyle = p.c;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.s);
+    ctx.bezierCurveTo(p.s * .85, -p.s * .55, p.s * .85, p.s * .6, 0, p.s);
+    ctx.bezierCurveTo(-p.s * .85, p.s * .6, -p.s * .85, -p.s * .55, 0, -p.s);
+    ctx.fill();
+    ctx.restore();
+  }
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    t += .012;
+    list.forEach(p => {
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(t + p.ph) * .45;
+      p.a += p.va;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      if (p.x > W + 20) p.x = -20;
+      draw(p);
+    });
+    requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  if (!reduce) requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
