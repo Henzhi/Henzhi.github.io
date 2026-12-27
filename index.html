@@ -169,6 +169,8 @@ h1 {
 h1>svg { width:100%; overflow:visible }
 .title-star { transform-origin:502px 43px; animation:shine 6s ease-in-out infinite }
 .quote {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
   font-size:clamp(16px,1.25vw,21px);
   font-weight:500;
   letter-spacing:1.1px;
@@ -179,7 +181,17 @@ h1>svg { width:100%; overflow:visible }
   text-align:left;
   text-shadow:0 1px 5px #035ea56e;
 }
-.quote .icon { font-size:16px; opacity:.9 }
+.quote::before,#quote-text { grid-area:1/1 }
+.quote::before { content:attr(data-longest); visibility:hidden }
+#quote-text::after { content:attr(data-rest); visibility:hidden }
+[data-motion=on] #line::after {
+  content:"";
+  border-inline-end:2px solid currentColor;
+  margin-inline-end:-2px;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity:0 } }
+.quote .icon { grid-area:1/2; font-size:16px; opacity:.9 }
 .search {
   border:1px solid #ffffffbd;
   padding:6px;
@@ -600,6 +612,8 @@ footer a { transition:color .2s }
   h1 { margin:82px 0 0 -1%; width:min(52vw,265px) }
   .quote {
     position:absolute;
+    grid-template-columns:1fr;
+    align-items:start;
     top:164px;
     margin:0;
     padding:2px 4px;
@@ -1453,7 +1467,7 @@ footer a { transition:color .2s }
   <circle cx="222" cy="7" r="2.1"/><circle cx="6" cy="84" r="2.7"/><circle cx="550" cy="26" r="2.2"/>
 </svg>
 </h1>
-      <button class="quote" id="quote" title="换一句"><span id="line"></span><svg class="icon" aria-hidden="true"><use href="#ui-refresh"/></svg></button>
+      <button class="quote" id="quote" title="换一句"><span id="quote-text" aria-hidden="true"><span id="line"></span></span><svg class="icon" aria-hidden="true"><use href="#ui-refresh"/></svg></button>
       <form class="search" role="search" id="form" autocomplete="off">
         <div class="selector">
           <button type="button" id="engine" aria-expanded="false" aria-controls="engines" title="切换搜索引擎"><svg class="icon" aria-hidden="true"><use href="#ui-world"/></svg><span id="engine-name">站内</span><svg class="icon" aria-hidden="true"><use href="#ui-down"/></svg></button>
@@ -1505,7 +1519,7 @@ footer a { transition:color .2s }
     <div class="dialog-title"><h2 id="settings-title">偏好设置</h2><button aria-label="关闭设置" id="close"><svg class="icon" aria-hidden="true"><use href="#ui-close"/></svg></button></div>
     <label>夜间主题<input type="checkbox" role="switch" id="dark"></label>
     <label>紧凑视图<input type="checkbox" role="switch" id="dense"></label>
-    <label><span>页面动效<small id="motion-note">花瓣、星光与卡片动画</small></span><input type="checkbox" role="switch" id="motion"></label>
+    <label><span>页面动效<small id="motion-note">短句轮播、花瓣、星光与卡片动画</small></span><input type="checkbox" role="switch" id="motion"></label>
     <label>在新标签页打开链接<input type="checkbox" role="switch" id="new-tab"></label>
     <div class="tips"><kbd>/</kbd> 快速搜索 <kbd>Esc</kbd> 清空并退出搜索</div>
     <p id="storage-message" hidden>浏览器已限制本地存储，设置仅在本次浏览生效。</p>
@@ -1696,17 +1710,47 @@ function tick() {
 }
 tick();
 setInterval(tick, 10000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-let quoteIndex = 0;
-function changeQuote() {
-  $('line').textContent = QUOTES[quoteIndex];
-  quoteIndex = (quoteIndex+1)%QUOTES.length;
-  if (motionEnabled()) $('line').animate(
-    [{opacity:.25,transform:'translateY(4px)'}, {opacity:1,transform:'translateY(0)'}],
-    {duration:300,easing:'ease-out'});
+
+// 第一屏直接显示整句，随后按原来的节奏逐字擦除、停顿和输入。
+const quoteButton = $('quote'), quoteText = $('quote-text'), line = $('line');
+const quoteTiming = { first:2600, hold:2800, erase:42, pause:380, type:88 };
+quoteButton.dataset.longest = QUOTES.reduce((a,b) => a.length >= b.length ? a : b);
+let quoteIndex = 0, quoteTimer;
+function showQuote(index, typeIn = false, hold = quoteTiming.hold) {
+  clearTimeout(quoteTimer);
+  quoteIndex = index % QUOTES.length;
+  const sentence = QUOTES[quoteIndex];
+  const characters = Array.from(sentence);
+  const animate = motionEnabled() && !document.hidden && QUOTES.length > 1;
+  let count = typeIn && animate ? 1 : characters.length;
+  quoteButton.setAttribute('aria-label',sentence+' 换一句');
+  function draw() {
+    line.textContent = characters.slice(0,count).join('');
+    // 未显示的部分仍参与排版，保持移动端每一行的断句位置。
+    quoteText.dataset.rest = characters.slice(count).join('');
+  }
+  function type() {
+    count++;
+    draw();
+    if (count === characters.length) quoteTimer = setTimeout(erase,hold);
+    else quoteTimer = setTimeout(type,quoteTiming.type);
+  }
+  function erase() {
+    count--;
+    draw();
+    if (count > 0) quoteTimer = setTimeout(erase,quoteTiming.erase);
+    else quoteTimer = setTimeout(() => showQuote(quoteIndex+1,true),quoteTiming.pause);
+  }
+  draw();
+  if (!animate) return;
+  if (count === characters.length) quoteTimer = setTimeout(erase,hold);
+  else quoteTimer = setTimeout(type,quoteTiming.type);
 }
-changeQuote();
-$('quote').onclick = changeQuote;
+quoteButton.onclick = () => showQuote(quoteIndex+1);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(quoteTimer);
+  else { tick(); showQuote(quoteIndex); }
+});
 let bubbleTimer, greetingIndex = -1;
 $('mascot').onclick = () => {
   const h = new Date().getHours();
@@ -1719,12 +1763,13 @@ $('mascot').onclick = () => {
 };
 
 function motionEnabled() { return state.motion && !media.matches; }
-function syncMotion() {
+function syncMotion(first = false) {
   const enabled = motionEnabled();
   root.dataset.motion = enabled ? 'on' : 'off';
   $('motion').checked = enabled;
   $('motion').disabled = media.matches;
-  $('motion-note').textContent = media.matches ? '系统已开启减少动态效果' : '花瓣、星光与卡片动画';
+  $('motion-note').textContent = media.matches ? '系统已开启减少动态效果' : '短句轮播、花瓣、星光与卡片动画';
+  showQuote(quoteIndex,false,first ? quoteTiming.first : quoteTiming.hold);
   const breeze = $('breeze');
   breeze.replaceChildren();
   if (!enabled) return;
@@ -1735,13 +1780,13 @@ function syncMotion() {
     breeze.append(petal);
   }
 }
-media.addEventListener('change', syncMotion);
+media.addEventListener('change', () => syncMotion());
 $('motion').onchange = () => {
   state.motion = $('motion').checked;
   save('motion', state.motion ? 'on' : 'off');
   syncMotion();
 };
-syncMotion();
+syncMotion(true);
 
 function setTheme(dark) {
   root.dataset.theme = dark ? 'night' : 'day';
